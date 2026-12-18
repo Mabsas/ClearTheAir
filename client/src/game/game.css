@@ -388,3 +388,5 @@
 .pinball-root .boost-btn:disabled{color:#8ba69c;background:rgba(131,226,197,.08);border-color:rgba(131,226,197,.14);cursor:not-allowed}
 .pinball-root .oxygen-panel small{align-self:center;color:#8faea2;font-size:10px;line-height:1.4;text-align:right}
 @media(max-width:760px){.pinball-root .oxygen-panel{padding:11px 12px}.pinball-root .oxygen-panel small{font-size:9px}}
+
+.pinball-root .combo-readout b{color:#91ad9f;font-family:'DM Sans',sans-serif;font-size:14px}.pinball-root .combo-readout b.active{color:#83e2c5;text-shadow:0 0 12px rgba(131,226,197,.75)}
