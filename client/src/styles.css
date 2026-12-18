@@ -104,3 +104,14 @@ h1,h2{font-family:"Space Grotesk",sans-serif}
 @media(max-width:850px){.home-page{width:min(100% - 42px,680px)}.home-hero{grid-template-columns:1fr;padding-top:60px;min-height:auto}.home-copy{padding-bottom:0}.home-copy h1{font-size:clamp(62px,13vw,96px)}.home-visual{height:490px;margin-top:12px}.home-proof{margin-top:42px}.hero-index{display:none}.home-stats>div{padding:0 18px}.section-heading{align-items:flex-start;flex-direction:column;gap:20px}.section-heading>p{max-width:520px}.how-section{padding:85px 0}.steps-grid{gap:10px}.step-card{padding:18px}.step-card h3{font-size:19px}}
 @media(max-width:560px){.site-header{height:70px;padding:0 19px}.brand{font-size:12px;letter-spacing:.1em;gap:8px}.brand-symbol{width:30px;height:30px}.header-nav{gap:12px}.header-nav>a:not(.header-play),.header-tag{display:none}.header-play{padding:10px 12px;font-size:11px;gap:12px}.home-page{width:calc(100% - 38px)}.home-hero{padding:52px 0 30px}.home-kicker{font-size:8px;letter-spacing:.15em}.home-copy h1{font-size:clamp(58px,16vw,82px);margin:28px 0 19px}.home-lead{font-size:14px;line-height:1.8}.home-actions{gap:18px;margin-top:27px}.home-play-button{min-height:50px;padding:0 16px;gap:22px}.home-text-link{font-size:11px}.home-proof{margin-top:36px}.home-visual{height:360px;margin:0 -8px}.lung-art__label--top{left:0;top:11%}.lung-art__label--bottom{right:0;bottom:7%;font-size:7px}.floating-note{padding:9px 10px;font-size:7px}.floating-note--left{left:-4px;top:43%}.floating-note--right{right:-3px;bottom:24%}.floating-note--right strong{font-size:24px}.visual-caption{font-size:6px;letter-spacing:.15em}.home-stats{grid-template-columns:1fr;gap:0;padding:8px 0}.home-stats>div,.home-stats>div:first-child{padding:17px 3px;border-right:0;border-bottom:1px solid rgba(221,255,245,.1)}.home-stats>div:last-child{border-bottom:0}.home-stats strong{font-size:27px;margin:5px 0 2px}.how-section{padding:72px 0 60px}.section-heading h2{font-size:43px}.steps-grid{grid-template-columns:1fr}.step-card{min-height:185px}.step-card h3{margin-top:34px}.home-bottom-cta{align-items:flex-start;flex-direction:column;padding:28px 0 54px}.home-bottom-cta h2{font-size:42px}footer{font-size:7px;letter-spacing:.13em;gap:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* Game layout */
+.app-shell-game {
+  min-height: 100vh;
+}
+
+.app-shell-game > main {
+  display: flex;
+  min-height: 100vh;
+}

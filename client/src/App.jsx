@@ -4,21 +4,33 @@ import Game from "./pages/Game.jsx";
 import StaffRedeem from "./pages/StaffRedeem.jsx";
 
 export default function App() {
-  const location = useLocation();
-  const isHome = location.pathname === "/";
+  const { pathname } = useLocation();
+  const isHome = pathname === "/";
+  const isGameRoute = pathname === "/play";
+
   return (
-    <div className="app-shell">
-      <header className="site-header">
-        <Link className="brand" to="/" aria-label="Clear the Air home">
-          <span className="brand-symbol">✳</span>
-          <span>CLEAR<span className="brand-light">THE AIR</span></span>
-        </Link>
-        <nav className="header-nav" aria-label="Main navigation">
-          {isHome && <a href="#how-it-works">The experience</a>}
-          <span className="header-tag">LUNG PINBALL <i /></span>
-          <Link className="header-play" to="/play">Play now <span aria-hidden="true">↗</span></Link>
-        </nav>
-      </header>
+    <div className={`app-shell${isGameRoute ? " app-shell-game" : ""}`}>
+      {!isGameRoute && (
+        <header className="site-header">
+          <Link className="brand" to="/" aria-label="Clear the Air home">
+            <span className="brand-symbol">✳</span>
+            <span>
+              CLEAR<span className="brand-light">THE AIR</span>
+            </span>
+          </Link>
+
+          <nav className="header-nav" aria-label="Main navigation">
+            {isHome && <a href="#how-it-works">The experience</a>}
+            <span className="header-tag">
+              LUNG PINBALL <i />
+            </span>
+            <Link className="header-play" to="/play">
+              Play now <span aria-hidden="true">↗</span>
+            </Link>
+          </nav>
+        </header>
+      )}
+
       <main>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -27,7 +39,14 @@ export default function App() {
           <Route path="*" element={<Home />} />
         </Routes>
       </main>
-      <footer><span> CLEAR THE AIR </span><i /> AN INTERACTIVE LUNG-HEALTH EXPERIENCE</footer>
+
+      {!isGameRoute && (
+        <footer>
+          <span>CLEAR THE AIR</span>
+          <i />
+          AN INTERACTIVE LUNG-HEALTH EXPERIENCE
+        </footer>
+      )}
     </div>
   );
 }

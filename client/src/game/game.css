@@ -1,0 +1,123 @@
+@import url("https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600&display=swap");
+
+.pinball-root{
+  --film:#DCE6EA; --surface:#EEF3F5; --ink:#0E2430; --muted:#4A6572; --line:#B9CBD3;
+  --o2:#0B7F96; --smog:#8E5A20;
+  --ov-bg:rgba(4,14,22,.82); --ov-ink:#EAF4F7; --ov-o2:#5FD3E8; --ov-smog:#D9A15A;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --display:'Big Shoulders Display','Arial Narrow','Roboto Condensed',sans-serif;
+  --body:'Hind Siliguri','Segoe UI',system-ui,sans-serif;
+}
+
+
+.pinball-root,.pinball-root *, .pinball-root *::before, .pinball-root *::after{box-sizing:border-box}
+
+.pinball-root{margin:0;min-height:100vh;background:var(--film);color:var(--ink);font-family:var(--body);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.pinball-app{
+  height:100%;min-height:100vh;display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(280px,360px);
+  grid-template-areas:"table side";
+  gap:24px;padding:18px 24px;
+}
+.table{grid-area:table;position:relative;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0;touch-action:none}
+.stage{position:relative;--u:8px}
+#cv{display:block;width:100%;height:100%;border-radius:22px 22px 12px 12px;box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(4,16,26,.35)}
+
+.side{grid-area:side;display:flex;flex-direction:column;gap:18px;min-height:0;overflow:auto;padding:6px 0}
+.brand{display:flex;gap:12px;align-items:flex-start}
+.brand svg{width:34px;height:44px;flex:none;color:var(--ink);margin-top:6px}
+.brand h1{font-family:var(--display);font-weight:800;font-size:46px;line-height:.92;margin:0;letter-spacing:.005em}
+.brand p{margin:6px 0 0;color:var(--muted);font-size:15px;line-height:1.35}
+
+.hud{display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
+.score-label{font-size:14px;color:var(--muted)}
+.score{font-family:var(--display);font-weight:800;font-size:clamp(56px,10vh,108px);line-height:.85;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px;color:var(--muted);align-items:center}
+.meta b{font-family:var(--display);font-weight:700;font-size:24px;color:var(--ink);margin-left:4px;vertical-align:-2px}
+.pips{display:inline-flex;gap:5px;margin-left:6px;vertical-align:middle}
+.pip{width:12px;height:12px;border-radius:50%;border:2px solid var(--o2)}
+.pip.on{background:var(--o2)}
+.pips.risk .pip{border-color:var(--smog);border-radius:3px}
+.pips.risk .pip.on{background:var(--smog)}
+
+.fact{padding:14px 16px;background:var(--surface);border-left:4px solid var(--o2);border-radius:4px 14px 14px 4px;min-height:96px}
+.fact h2{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--o2)}
+.fact p{margin:0;font-size:17px;line-height:1.45;transition:opacity .18s}
+
+.board h2{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--muted)}
+.board ol,.mini ol{margin:0;padding:0;list-style:none;counter-reset:r}
+.board li,.mini li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid var(--line);font-size:16px;counter-increment:r}
+.board li::before,.mini li::before{content:counter(r);width:1.4em;color:var(--muted);font-family:var(--display);font-weight:700}
+.board li .n,.mini li .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board li .s,.mini li .s{font-family:var(--display);font-weight:700;font-size:19px;font-variant-numeric:tabular-nums}
+.board .empty,.mini .empty{color:var(--muted);font-size:15px;border:0}
+.board .empty::before,.mini .empty::before{content:none}
+
+.help{font-size:14px;color:var(--muted);line-height:1.5}
+.foot{margin-top:auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--muted);padding-top:10px;border-top:1px solid var(--line)}
+.tools{display:flex;gap:8px}
+.tool{white-space:nowrap;font:500 13px var(--body);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.tool:focus-visible,.btn:focus-visible,.link:focus-visible,input:focus-visible{outline:3px solid var(--ov-o2);outline-offset:2px}
+
+/* Overlays sit on the dark table, so they use fixed table colours */
+.overlay{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:calc(var(--u)*1.6);text-align:center;padding:calc(var(--u)*6) calc(var(--u)*5);
+  background:var(--ov-bg);color:var(--ov-ink);border-radius:22px 22px 12px 12px;overflow:auto;
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+}
+.overlay.hidden,.hidden{display:none !important}
+.overlay .ribbon{width:calc(var(--u)*4.4);height:calc(var(--u)*5.6);color:#fff}
+.overlay h1{font-family:var(--display);font-weight:800;font-size:calc(var(--u)*9.5);line-height:.88;margin:0}
+.lede{margin:0;font-size:calc(var(--u)*2.15);line-height:1.45;max-width:30ch;color:#CFE1E7}
+.prize-hint{margin:0;font-size:calc(var(--u)*1.9);color:var(--ov-smog);font-weight:600}
+.btn{
+  font-family:var(--display);font-weight:800;font-size:calc(var(--u)*3.2);letter-spacing:.01em;
+  color:#06202B;background:#EAF4F7;border:0;border-radius:999px;
+  padding:calc(var(--u)*1.3) calc(var(--u)*4.6);min-height:52px;cursor:pointer;
+  box-shadow:0 0 0 6px rgba(95,211,232,.25),0 0 40px rgba(95,211,232,.35);
+}
+.btn.small{font-size:calc(var(--u)*2.3);padding:calc(var(--u)*.9) calc(var(--u)*2.4);box-shadow:none;min-height:44px}
+.how{margin:0;font-size:calc(var(--u)*1.75);line-height:1.5;color:#B4C9D1}
+.how span{opacity:.75}
+.mini{width:min(100%,calc(var(--u)*38));text-align:left}
+.mini h2{margin:0 0 4px;font-size:calc(var(--u)*1.7);font-weight:600;color:#9DB7C1}
+.mini li{border-color:rgba(234,244,247,.15);font-size:calc(var(--u)*1.9)}
+.mini li::before,.mini .empty{color:#86A2AE}
+.link{background:none;border:0;color:#86A2AE;font:500 calc(var(--u)*1.5) var(--body);text-decoration:underline;cursor:pointer;padding:6px}
+.over-title{font-family:var(--display);font-weight:700;font-size:calc(var(--u)*4);margin:0;color:#B4C9D1}
+.final{font-family:var(--display);font-weight:800;font-size:calc(var(--u)*12);line-height:.85;font-variant-numeric:tabular-nums}
+.prize{margin:0;padding:calc(var(--u)*1.2) calc(var(--u)*2.2);border:2px solid var(--ov-smog);border-radius:14px;color:#F3D9B4;font-size:calc(var(--u)*2.2);line-height:1.35;font-weight:600;max-width:32ch}
+.entry{display:flex;flex-direction:column;gap:8px;align-items:center}
+.entry label{font-size:calc(var(--u)*1.8);color:#B4C9D1}
+.entry .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.entry input{
+  font:500 calc(var(--u)*2.4) var(--body);width:calc(var(--u)*24);max-width:70vw;
+  padding:calc(var(--u)*.9) calc(var(--u)*1.6);border-radius:999px;border:2px solid rgba(234,244,247,.4);
+  background:rgba(234,244,247,.08);color:#fff;-webkit-user-select:text;user-select:text;
+}
+.rank{margin:0;font-size:calc(var(--u)*2.2);color:var(--ov-o2);font-weight:600}
+
+@media (max-aspect-ratio:21/20){
+  .pinball-app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"hud" "table" "fact";gap:8px;padding:8px 10px}
+  .side{display:contents}
+  .brand,.board,.help,.foot{display:none}
+  .hud{grid-area:hud;flex-direction:row;justify-content:space-between;align-items:flex-end;border:0;padding:0 4px}
+  .score{font-size:clamp(40px,7vh,72px)}
+  .hud{gap:10px}
+  .hud > div:first-child{flex:none}
+  .meta{justify-content:flex-end;gap:4px 12px;font-size:13px;min-width:0}
+  .meta b{font-size:20px}
+  .pip{width:10px;height:10px}
+  .fact{grid-area:fact;min-height:0;padding:10px 14px}
+  .fact h2{display:none}
+  .fact p{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){.fact p{transition:none}}
+
+/* The game is an immersive route: keep the original table at full viewport size. */
+.pinball-root { width: 100%; min-height: 100vh; }
+.pinball-root .pinball-app { height: 100vh; min-height: 100vh; }
