@@ -696,10 +696,56 @@ function draw() {
     ctx.strokeStyle = O2; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
   }
 
-  // risk-factor targets
+  // risk-factor targets: small germ-like bodies with original gold labels below.
   ctx.textAlign = 'center';
   for (const t of targets) {
     if (t.alive && t.visible) {
+      ctx.save();
+      ctx.translate(t.x, t.y);
+      const wobble = Math.sin(time * 2.2 + t.seed) * 0.7;
+      const spikeCount = 8;
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = SMOG;
+      ctx.fillStyle = '#3B2B1D';
+      ctx.shadowColor = SMOG;
+      ctx.shadowBlur = 9;
+
+      // Short outer spikes make the target read as a germ, without enlarging it.
+      for (let k = 0; k < spikeCount; k++) {
+        const a = k / spikeCount * Math.PI * 2 + t.seed * 0.12;
+        const inner = t.r * 0.78;
+        const outer = t.r + 3 + Math.sin(time * 2 + k + t.seed) * 0.6;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * inner, Math.sin(a) * inner);
+        ctx.lineTo(Math.cos(a) * outer, Math.sin(a) * outer);
+        ctx.stroke();
+        circle(Math.cos(a) * outer, Math.sin(a) * outer, 1.6);
+        ctx.fill();
+      }
+
+      // Soft irregular membrane and inner cell details.
+      ctx.beginPath();
+      for (let k = 0; k <= 24; k++) {
+        const a = k / 24 * Math.PI * 2;
+        const rr = t.r * (0.9 + 0.07 * Math.sin(k * 1.7 + t.seed + time * 1.7)) + wobble;
+        const x = Math.cos(a) * rr, y = Math.sin(a) * rr;
+        k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(217,161,90,0.32)';
+      circle(-3, -2, t.r * 0.42); ctx.fill();
+      ctx.fillStyle = 'rgba(255,211,145,0.9)';
+      circle(-5, -4, 1.8); ctx.fill();
+      circle(5, 3, 2); ctx.fill();
+      circle(1, -7, 1.3); ctx.fill();
+      ctx.restore();
+
+      // Keep the original simple gold label directly underneath each target.
+      ctx.save();
       ctx.font = '600 12px "Hind Siliguri", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
@@ -707,15 +753,29 @@ function draw() {
       ctx.shadowColor = '#04101A';
       ctx.shadowBlur = 4;
       ctx.fillText(t.label, t.x, t.y + t.r + 15);
-      ctx.shadowBlur = 0;
+      ctx.restore();
     } else if (t.alive && !t.visible) {
+      ctx.save();
       ctx.font = '600 11px "Hind Siliguri", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(217,161,90,0.72)';
       ctx.shadowColor = '#04101A';
       ctx.shadowBlur = 4;
       ctx.fillText('SMOKE', t.x, t.y + t.r + 15);
-      ctx.shadowBlur = 0;
+      ctx.restore();
+    } else {
+      ctx.setLineDash([4, 5]);
+      circle(t.x, t.y, t.r);
+      ctx.strokeStyle = 'rgba(234,245,240,0.25)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (t.flash > 0) {
+        circle(t.x, t.y, t.r + (1 - t.flash) * 30);
+        ctx.strokeStyle = `rgba(217,161,90,${t.flash})`;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
     }
   }
 
