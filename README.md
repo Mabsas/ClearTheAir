@@ -54,7 +54,7 @@ Open the Vite URL shown in the terminal.
 1. A guest starts a game; the API creates a game session.
 2. The guest plays without creating an account.
 3. At game over, the guest submits a display name and score.
-4. Scores at or above 15,000 qualify for a voucher.
+4. Scores at or above 20,000 qualify for a voucher.
 5. Staff opens the protected redemption page and checks the voucher.
 6. Staff confirms redemption; the API allows each voucher to be redeemed once.
 
