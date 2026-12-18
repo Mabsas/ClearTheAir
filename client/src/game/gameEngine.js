@@ -223,7 +223,7 @@ function step(dt) {
       slingChain = 0;
       if (b.cool <= 0) {
         b.flash = 1; b.cool = 0.08; oxy = Math.min(1, oxy + 0.12);
-        add(100, b.x, b.y - 34); burst(b.x, b.y, '#5FD3E8', 8);
+        add(100, b.x, b.y - 34); burst(b.x, b.y, '#83E2C5', 8);
         beep(480 + Math.random() * 240, 0.07, 'square', 0.07);
       }
     }
@@ -477,7 +477,7 @@ function hud() {
 }
 
 /* ---------- Drawing ---------- */
-const INK = '#EAF4F7', O2 = '#5FD3E8', SMOG = '#D9A15A';
+const INK = '#EAF5F0', O2 = '#83E2C5', SMOG = '#D9A15A';
 function tablePath() {
   ctx.beginPath(); ctx.moveTo(15, 1000); ctx.lineTo(15, 300);
   ctx.arc(AC.x, AC.y, AC.r, Math.PI, Math.PI * 2); ctx.lineTo(595, 1000); ctx.closePath();
@@ -498,8 +498,8 @@ function eachLung(fn) {
 }
 function drawBody() {
   // faint spine and ribs, like a chest film
-  ctx.fillStyle = 'rgba(234,244,247,0.035)'; ctx.fillRect(273, 90, 24, 910);
-  ctx.strokeStyle = 'rgba(234,244,247,0.045)'; ctx.lineWidth = 11; ctx.lineCap = 'round';
+  ctx.fillStyle = 'rgba(234,245,240,0.035)'; ctx.fillRect(273, 90, 24, 910);
+  ctx.strokeStyle = 'rgba(234,245,240,0.045)'; ctx.lineWidth = 11; ctx.lineCap = 'round';
   for (let i = 0; i < 7; i++) {
     const y = 250 + i * 68;
     eachLung(() => { ctx.beginPath(); ctx.moveTo(280, y); ctx.quadraticCurveTo(110, y - 40, 40, y + 70); ctx.stroke(); });
@@ -508,7 +508,7 @@ function drawBody() {
   const pulse = 0.5 + 0.5 * Math.sin(time * 1.6);
   eachLung(() => {
     lungShape();
-    ctx.shadowColor = 'rgba(234,244,247,0.55)'; ctx.shadowBlur = 26 + oxy * 30;
+    ctx.shadowColor = 'rgba(234,245,240,0.55)'; ctx.shadowBlur = 26 + oxy * 30;
     ctx.fillStyle = `rgba(234,244,247,${0.05 + oxy * 0.17 + pulse * 0.015})`; ctx.fill();
     ctx.shadowBlur = 0;
     ctx.fillStyle = `rgba(150,100,45,${alive / 5 * 0.14})`; ctx.fill();
@@ -516,24 +516,24 @@ function drawBody() {
     ctx.strokeStyle = `rgba(234,244,247,${0.16 + oxy * 0.2})`; ctx.lineCap = 'round';
     for (const [x1, y1, x2, y2, d] of tree) { ctx.lineWidth = d * 0.9; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
     ctx.restore();
-    lungShape(); ctx.strokeStyle = 'rgba(234,244,247,0.6)'; ctx.lineWidth = 2.5; ctx.stroke();
+    lungShape(); ctx.strokeStyle = 'rgba(234,245,240,0.6)'; ctx.lineWidth = 2.5; ctx.stroke();
   });
   // trachea and main bronchi
-  ctx.strokeStyle = 'rgba(234,244,247,0.5)'; ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(234,245,240,0.5)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(274, 92); ctx.lineTo(274, 288); ctx.moveTo(296, 92); ctx.lineTo(296, 288); ctx.stroke();
-  ctx.strokeStyle = 'rgba(234,244,247,0.22)'; ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(234,245,240,0.22)'; ctx.lineWidth = 3;
   for (let y = 104; y < 285; y += 14) { ctx.beginPath(); ctx.moveTo(276, y); ctx.lineTo(294, y); ctx.stroke(); }
-  ctx.strokeStyle = 'rgba(234,244,247,0.45)'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(234,245,240,0.45)'; ctx.lineWidth = 9; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(285, 288); ctx.lineTo(250, 318); ctx.moveTo(285, 288); ctx.lineTo(320, 318); ctx.stroke();
 }
 function circle(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); }
 
 function draw() {
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
-  ctx.fillStyle = '#04101A'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#07151A'; ctx.fillRect(0, 0, W, H);
   tablePath();
   const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#0D2635'); g.addColorStop(1, '#061722');
+  g.addColorStop(0, '#123A3A'); g.addColorStop(1, '#082329');
   ctx.fillStyle = g; ctx.fill();
 
   ctx.save(); tablePath(); ctx.clip(); drawBody(); ctx.restore();
@@ -543,9 +543,9 @@ function draw() {
   for (const l of lanes) {
     circle(l.x, l.y, 13);
     if (l.lit) { ctx.shadowColor = O2; ctx.shadowBlur = 18; ctx.fillStyle = O2; ctx.fill(); ctx.shadowBlur = 0; }
-    else { ctx.fillStyle = 'rgba(6,23,34,0.9)'; ctx.fill(); }
+    else { ctx.fillStyle = 'rgba(7,21,26,0.92)'; ctx.fill(); }
     ctx.strokeStyle = O2; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = l.lit ? '#06202B' : O2; ctx.font = '800 17px "Big Shoulders Display", sans-serif';
+    ctx.fillStyle = l.lit ? '#092B27' : O2; ctx.font = '800 17px "Big Shoulders Display", sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(l.ch, l.x, l.y + 1);
   }
   ctx.textBaseline = 'alphabetic';
@@ -560,7 +560,7 @@ function draw() {
   ctx.lineCap = 'round';
   for (const s of walls) {
     if (s.hidden || s.sling) continue;
-    ctx.strokeStyle = s.floor ? 'rgba(234,244,247,0.6)' : 'rgba(234,244,247,0.9)';
+    ctx.strokeStyle = s.floor ? 'rgba(234,245,240,0.6)' : 'rgba(234,245,240,0.9)';
     ctx.lineWidth = s.post ? 8 : 5;
     ctx.beginPath(); ctx.moveTo(s.ax, s.ay); ctx.lineTo(s.bx, s.by); ctx.stroke();
   }
@@ -570,7 +570,7 @@ function draw() {
     const [a, b, c] = s.pts;
     ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.closePath();
     ctx.fillStyle = `rgba(95,211,232,${0.08 + s.flash * 0.5})`; ctx.fill();
-    ctx.strokeStyle = 'rgba(234,244,247,0.7)'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.strokeStyle = 'rgba(234,245,240,0.7)'; ctx.lineWidth = 3; ctx.stroke();
     ctx.strokeStyle = O2; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
   }
 
@@ -592,7 +592,7 @@ function draw() {
       circle(t.x - 4, t.y - 3, 2.2); ctx.fill(); circle(t.x + 5, t.y + 2, 1.8); ctx.fill(); circle(t.x - 1, t.y + 6, 1.5); ctx.fill();
       ctx.fillStyle = SMOG;
     } else {
-      ctx.setLineDash([4, 5]); circle(t.x, t.y, t.r); ctx.strokeStyle = 'rgba(234,244,247,0.25)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);
+      ctx.setLineDash([4, 5]); circle(t.x, t.y, t.r); ctx.strokeStyle = 'rgba(234,245,240,0.25)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);
       if (t.flash > 0) { circle(t.x, t.y, t.r + (1 - t.flash) * 30); ctx.strokeStyle = `rgba(217,161,90,${t.flash})`; ctx.lineWidth = 3; ctx.stroke(); }
       ctx.fillStyle = 'rgba(217,161,90,0.35)';
     }
@@ -613,7 +613,7 @@ function draw() {
       const a = k * Math.PI / 3 + 0.3;
       circle(Math.cos(a) * b.r * 0.47, Math.sin(a) * b.r * 0.47, b.r * 0.3);
       ctx.fillStyle = `rgba(234,244,247,${0.07 + f * 0.5})`; ctx.fill();
-      ctx.strokeStyle = 'rgba(234,244,247,0.75)'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.strokeStyle = 'rgba(234,245,240,0.75)'; ctx.lineWidth = 1.5; ctx.stroke();
     }
     ctx.restore();
   }
@@ -623,7 +623,7 @@ function draw() {
     ctx.fillStyle = `rgba(95,211,232,${0.25 + charge * 0.35})`;
     ctx.fillRect(558, 962 - charge * 140, 34, charge * 140);
   }
-  ctx.strokeStyle = 'rgba(234,244,247,0.35)'; ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(234,245,240,0.35)'; ctx.lineWidth = 2;
   ctx.beginPath();
   for (let i = 0; i <= 8; i++) { const y = 966 + i * 4; ctx.lineTo(i % 2 ? 588 : 562, y); }
   ctx.stroke();
@@ -642,16 +642,16 @@ function draw() {
     ctx.shadowColor = O2; ctx.shadowBlur = f.pressed ? 18 : 6;
     ctx.fillStyle = INK; ctx.fill(); ctx.shadowBlur = 0;
     ctx.strokeStyle = O2; ctx.lineWidth = 2; ctx.stroke();
-    circle(f.x, f.y, 4); ctx.fillStyle = '#0D2635'; ctx.fill();
+    circle(f.x, f.y, 4); ctx.fillStyle = '#123A3A'; ctx.fill();
   }
 
   // ball: an oxygen bubble
   if (ball.live) {
     trail.forEach((p, i) => { circle(p[0], p[1], R * (0.4 + i / trail.length * 0.5)); ctx.fillStyle = `rgba(95,211,232,${i / trail.length * 0.22})`; ctx.fill(); });
     const bg = ctx.createRadialGradient(ball.x - 4, ball.y - 4, 1, ball.x, ball.y, R);
-    bg.addColorStop(0, '#FFFFFF'); bg.addColorStop(0.65, '#DDF3F8'); bg.addColorStop(1, '#5FD3E8');
-    circle(ball.x, ball.y, R); ctx.shadowColor = '#BFF1FA'; ctx.shadowBlur = 16; ctx.fillStyle = bg; ctx.fill(); ctx.shadowBlur = 0;
-    ctx.fillStyle = '#0B5566'; ctx.font = '800 10px "Big Shoulders Display", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    bg.addColorStop(0, '#FFFFFF'); bg.addColorStop(0.65, '#DDF8EC'); bg.addColorStop(1, '#83E2C5');
+    circle(ball.x, ball.y, R); ctx.shadowColor = '#B5F5DF'; ctx.shadowBlur = 16; ctx.fillStyle = bg; ctx.fill(); ctx.shadowBlur = 0;
+    ctx.fillStyle = '#164C40'; ctx.font = '800 10px "Big Shoulders Display", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('O₂', ball.x, ball.y + 0.5); ctx.textBaseline = 'alphabetic';
   }
 
