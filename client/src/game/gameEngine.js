@@ -315,6 +315,7 @@ function update(dt) {
   });
   if (resetTargetsT > 0) { resetTargetsT -= dt; if (resetTargetsT <= 0) targets.forEach(t => t.alive = true); }
   boostT = Math.max(0, boostT - dt);
+  if (state === 'play' && oxy >= 1 && boostT <= 0) activateBoost();
   airflowGates.forEach(g => { g.flash = Math.max(0, g.flash - dt * 2.8); g.cool = Math.max(0, g.cool - dt); });
   oxy = Math.max(0, oxy - dt * 0.035);
   bumpers.forEach(b => { b.flash = Math.max(0, b.flash - dt * 4); b.cool -= dt; });
@@ -412,9 +413,13 @@ function saveScore() {
 
 function activateBoost() {
   if (state !== 'play' || oxy < 1 || boostT > 0) return;
-  oxy = 0; boostT = 5; ballSave = Math.max(ballSave, 5);
-  toast('Breathing boost! Double points + ball save');
-  burst(ball.x, ball.y, O2, 24); beep(560, 0.16, 'sine', 0.1, 980); hud();
+  oxy = 0;
+  boostT = 5;
+  ballSave = Math.max(ballSave, 5);
+  toast('Boost enabled! Double points + ball protection');
+  burst(ball.x, ball.y, O2, 24);
+  beep(560, 0.16, 'sine', 0.1, 980);
+  hud();
 }
 
 /* ---------- Input ---------- */
@@ -462,7 +467,6 @@ function keyRole(code) {
 listen(window, 'keydown', e => {
   overIdle = 0;
   if (e.target && e.target.tagName === 'INPUT') { if (e.key === 'Enter') saveScore(); return; }
-  if (e.code === 'KeyE') { e.preventDefault(); activateBoost(); return; }
   const r = keyRole(e.code); if (!r) return;
   if (state === 'attract') { if (r === 'P' && !(e.target && e.target.tagName === 'BUTTON')) { e.preventDefault(); startGame(); } return; }
   if (state !== 'play') return;
@@ -477,7 +481,6 @@ listen(window, 'keyup', e => {
 });
 listen(window, 'blur', () => { if (state === 'play') releaseAll(); });
 
-listen($('boostBtn'), 'click', activateBoost);
 listen($('startBtn'), 'click', startGame);
 listen($('againBtn'), 'click', startGame);
 listen($('saveBtn'), 'click', saveScore);
@@ -509,9 +512,9 @@ function hud() {
   $('ballPips').innerHTML = Array.from({ length: BALLS }, (_, i) => `<span class="pip${i < shownBalls ? ' on' : ''}"></span>`).join('');
   $('riskPips').innerHTML = targets.map(t => `<span class="pip${!t.alive ? ' on' : ''}"></span>`).join('');
   $('oxygenFill').style.width = Math.round(oxy * 100) + '%';
-  $('oxygenValue').textContent = boostT > 0 ? 'Boost active' : (oxy >= 1 ? '100% · boost ready' : Math.round(oxy * 100) + '% charged');
-  $('boostBtn').disabled = oxy < 1 || boostT > 0 || state !== 'play';
-  $('boostBtn').textContent = boostT > 0 ? `Boost active · ${Math.ceil(boostT)}s` : (oxy >= 1 ? 'ACTIVATE BOOST · E' : 'BOOST AT 100% · E');
+  $('oxygenValue').textContent = boostT > 0 ? `Boost enabled · ${Math.ceil(boostT)}s remaining` : Math.round(oxy * 100) + '% charged';
+  $('boostBtn').disabled = true;
+  $('boostBtn').textContent = boostT > 0 ? `BOOST ACTIVE · ${Math.ceil(boostT)}s` : 'AUTOMATIC BOOST';
 }
 
 /* ---------- Drawing ---------- */
