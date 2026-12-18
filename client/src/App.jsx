@@ -1,1 +1,33 @@
-import {Link,Route,Routes} from "react-router-dom";import Home from "./pages/Home.jsx";import Game from "./pages/Game.jsx";import StaffRedeem from "./pages/StaffRedeem.jsx";export default function App(){return <div className="app-shell"><header className="site-header"><Link className="brand" to="/">CLEAR THE AIR</Link><span className="header-tag">LUNG PINBALL</span></header><main><Routes><Route path="/" element={<Home/>}/><Route path="/play" element={<Game/>}/><Route path="/staff/redeem" element={<StaffRedeem/>}/><Route path="*" element={<Home/>}/></Routes></main><footer>Play for fun. Breathe easier. Learn as you play.</footer></div>}
+import { Link, Route, Routes, useLocation } from "react-router-dom";
+import Home from "./pages/Home.jsx";
+import Game from "./pages/Game.jsx";
+import StaffRedeem from "./pages/StaffRedeem.jsx";
+
+export default function App() {
+  const location = useLocation();
+  const isHome = location.pathname === "/";
+  return (
+    <div className="app-shell">
+      <header className="site-header">
+        <Link className="brand" to="/" aria-label="Clear the Air home">
+          <span className="brand-symbol">✳</span>
+          <span>CLEAR<span className="brand-light">THE AIR</span></span>
+        </Link>
+        <nav className="header-nav" aria-label="Main navigation">
+          {isHome && <a href="#how-it-works">The experience</a>}
+          <span className="header-tag">LUNG PINBALL <i /></span>
+          <Link className="header-play" to="/play">Play now <span aria-hidden="true">↗</span></Link>
+        </nav>
+      </header>
+      <main>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/play" element={<Game />} />
+          <Route path="/staff/redeem" element={<StaffRedeem />} />
+          <Route path="*" element={<Home />} />
+        </Routes>
+      </main>
+      <footer><span> CLEAR THE AIR </span><i /> AN INTERACTIVE LUNG-HEALTH EXPERIENCE</footer>
+    </div>
+  );
+}
