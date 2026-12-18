@@ -376,3 +376,15 @@
   display: block;
   line-height: 1.5;
 }
+
+
+/* Oxygen reserve and temporary breathing boost */
+.pinball-root .oxygen-panel{display:grid;grid-template-columns:1fr auto;gap:9px 14px;padding:14px 16px;margin:2px 0 4px;border:1px solid rgba(131,226,197,.2);border-radius:14px;background:linear-gradient(135deg,rgba(19,58,56,.78),rgba(7,31,32,.88))}
+.pinball-root .oxygen-copy{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#b7d1c8;font-size:12px}
+.pinball-root .oxygen-copy strong{color:#83e2c5;font-size:11px;letter-spacing:.04em}
+.pinball-root .oxygen-track{grid-column:1/-1;height:8px;overflow:hidden;border-radius:99px;background:rgba(234,245,240,.1)}
+.pinball-root .oxygen-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#3fb99c,#a5f0d8);box-shadow:0 0 16px rgba(131,226,197,.48);transition:width .18s ease}
+.pinball-root .boost-btn{justify-self:start;padding:8px 12px;border:1px solid rgba(131,226,197,.36);border-radius:999px;color:#09201d;background:#83e2c5;font:700 11px "DM Sans",sans-serif;cursor:pointer}
+.pinball-root .boost-btn:disabled{color:#8ba69c;background:rgba(131,226,197,.08);border-color:rgba(131,226,197,.14);cursor:not-allowed}
+.pinball-root .oxygen-panel small{align-self:center;color:#8faea2;font-size:10px;line-height:1.4;text-align:right}
+@media(max-width:760px){.pinball-root .oxygen-panel{padding:11px 12px}.pinball-root .oxygen-panel small{font-size:9px}}
