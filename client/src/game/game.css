@@ -121,3 +121,230 @@
 /* The game is an immersive route: keep the original table at full viewport size. */
 .pinball-root { width: 100%; min-height: 100vh; }
 .pinball-root .pinball-app { height: 100vh; min-height: 100vh; }
+
+
+/* Clear the Air visual system — match the landing page */
+.pinball-root {
+  --film: #07151a;
+  --surface: rgba(16, 43, 43, 0.88);
+  --ink: #eaf5f0;
+  --muted: #9bb4ae;
+  --line: rgba(131, 226, 197, 0.2);
+  --o2: #83e2c5;
+  --smog: #d9a15a;
+  --ov-bg: rgba(4, 18, 22, 0.88);
+  --ov-ink: #effaf5;
+  --ov-o2: #83e2c5;
+  --ov-smog: #e0b477;
+  color-scheme: dark;
+  background:
+    radial-gradient(ellipse at 50% 12%, rgba(35, 113, 99, 0.16), transparent 48%),
+    #07151a;
+  color: var(--ink);
+}
+
+.pinball-root .pinball-app {
+  background:
+    radial-gradient(ellipse at 12% 50%, rgba(35, 113, 99, 0.11), transparent 42%),
+    #07151a;
+  gap: clamp(18px, 2.4vw, 34px);
+  padding: clamp(14px, 2.2vw, 30px);
+}
+
+.pinball-root .side {
+  color: var(--ink);
+  padding: 8px 2px;
+}
+
+.pinball-root .brand {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: var(--ink);
+}
+
+.pinball-root .brand svg {
+  color: #83e2c5;
+}
+
+.pinball-root .brand h1 {
+  color: #effaf5;
+}
+
+.pinball-root .brand p {
+  color: #9bb4ae;
+}
+
+.pinball-root .hud {
+  border-color: var(--line);
+}
+
+.pinball-root .score-label,
+.pinball-root .meta,
+.pinball-root .board h2,
+.pinball-root .board li::before,
+.pinball-root .help,
+.pinball-root .foot {
+  color: var(--muted);
+}
+
+.pinball-root .score,
+.pinball-root .meta b,
+.pinball-root .board li .n,
+.pinball-root .board li .s {
+  color: #eaf5f0;
+}
+
+.pinball-root .pip {
+  border-color: var(--o2);
+}
+
+.pinball-root .pip.on {
+  background: var(--o2);
+  box-shadow: 0 0 10px rgba(131, 226, 197, 0.35);
+}
+
+.pinball-root .pips.risk .pip {
+  border-color: var(--smog);
+}
+
+.pinball-root .pips.risk .pip.on {
+  background: var(--smog);
+}
+
+.pinball-root .fact {
+  background: linear-gradient(145deg, rgba(18, 55, 52, 0.96), rgba(11, 35, 36, 0.96));
+  border: 1px solid rgba(131, 226, 197, 0.18);
+  border-left: 3px solid var(--o2);
+  border-radius: 4px 14px 14px 4px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16);
+}
+
+.pinball-root .fact h2 {
+  color: var(--o2);
+}
+
+.pinball-root .fact p {
+  color: #e1f0e9;
+}
+
+.pinball-root .board li,
+.pinball-root .mini li {
+  border-color: var(--line);
+}
+
+.pinball-root .board .empty {
+  color: var(--muted);
+}
+
+.pinball-root .foot {
+  border-color: var(--line);
+}
+
+.pinball-root .tool {
+  color: #c7e1d7;
+  background: rgba(12, 37, 38, 0.72);
+  border-color: rgba(131, 226, 197, 0.25);
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.pinball-root .tool:hover {
+  color: #07151a;
+  background: #83e2c5;
+  border-color: #83e2c5;
+}
+
+.pinball-root .overlay {
+  background: linear-gradient(180deg, rgba(4, 18, 22, 0.84), rgba(4, 18, 22, 0.94));
+  border: 1px solid rgba(131, 226, 197, 0.16);
+  box-shadow: inset 0 0 80px rgba(35, 113, 99, 0.12);
+}
+
+.pinball-root .overlay .ribbon {
+  color: #83e2c5;
+}
+
+.pinball-root .overlay h1 {
+  color: #effaf5;
+}
+
+.pinball-root .lede,
+.pinball-root .how,
+.pinball-root .entry label,
+.pinball-root .over-title {
+  color: #b5ccc2;
+}
+
+.pinball-root .prize-hint {
+  color: #e0b477;
+}
+
+.pinball-root .btn {
+  color: #07201d;
+  background: #83e2c5;
+  box-shadow: 0 0 0 6px rgba(131, 226, 197, 0.12), 0 0 38px rgba(91, 211, 177, 0.24);
+  transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.pinball-root .btn:hover {
+  transform: translateY(-2px);
+  background: #a5f0d8;
+  box-shadow: 0 0 0 6px rgba(131, 226, 197, 0.16), 0 0 44px rgba(91, 211, 177, 0.34);
+}
+
+.pinball-root .btn.small {
+  box-shadow: none;
+}
+
+.pinball-root .mini h2 {
+  color: #9bbeb0;
+}
+
+.pinball-root .mini li {
+  border-color: rgba(131, 226, 197, 0.16);
+  color: #eaf5f0;
+}
+
+.pinball-root .mini li::before,
+.pinball-root .mini .empty,
+.pinball-root .link {
+  color: #9bb4ae;
+}
+
+.pinball-root .link:hover {
+  color: #83e2c5;
+}
+
+.pinball-root .final {
+  color: #83e2c5;
+}
+
+.pinball-root .prize {
+  color: #f1d7ad;
+  border-color: #d9a15a;
+  background: rgba(217, 161, 90, 0.08);
+}
+
+.pinball-root .entry input {
+  color: #effaf5;
+  border-color: rgba(131, 226, 197, 0.38);
+  background: rgba(131, 226, 197, 0.07);
+}
+
+.pinball-root .entry input::placeholder {
+  color: #78958a;
+}
+
+.pinball-root .rank {
+  color: #83e2c5;
+}
+
+.pinball-root :focus-visible {
+  outline-color: #83e2c5;
+}
+
+@media (max-aspect-ratio: 21/20) {
+  .pinball-root .pinball-app {
+    background: #07151a;
+  }
+}
