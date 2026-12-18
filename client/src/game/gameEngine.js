@@ -664,8 +664,13 @@ async function showMyVoucher() {
       help.textContent = 'This older voucher cannot be recovered as a QR. Please contact event staff.';
     }
   } catch (error) {
-    status.textContent = error.message || 'Unable to retrieve your voucher right now.';
-    help.textContent = 'Please check your connection and try again.';
+    if (error.message === 'Player profile not found on this device.') {
+      status.textContent = 'Play to get your voucher and redeem exciting gifts.';
+      help.textContent = 'Score ' + PRIZE_SCORE.toLocaleString('en-US') + ' points or more to unlock a gift voucher.';
+    } else {
+      status.textContent = error.message || 'Unable to retrieve your voucher right now.';
+      help.textContent = 'Please check your connection and try again.';
+    }
   }
 }
 listen($('myVoucherBtn'), 'click', showMyVoucher);
