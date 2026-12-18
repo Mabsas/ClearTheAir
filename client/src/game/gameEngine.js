@@ -1,5 +1,6 @@
 
 import { apiRequest } from "../services/api.js";
+import QRCode from "qrcode";
 
 export function mountLungPinball(root) {
 'use strict';
@@ -516,7 +517,11 @@ async function saveScore() {
     rank.textContent = `${n}, your score has been saved to the event leaderboard.`;
     if (response.eligible && response.voucher?.token) {
       const prize = $('prize');
-      prize.textContent = `You've earned a gift! Keep this voucher code for staff: ${response.voucher.token}`;
+      const qr = $('voucherQr');
+      qr.src = await QRCode.toDataURL(response.voucher.token, {
+        errorCorrectionLevel: 'M', margin: 2, width: 240,
+        color: { dark: '#07151A', light: '#FFFFFF' }
+      });
       prize.classList.remove('hidden');
     } else {
       $('prize').classList.add('hidden');
