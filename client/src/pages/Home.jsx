@@ -63,7 +63,7 @@ export default function Home() {
       <section className="home-stats" aria-label="Game highlights">
         <div><span className="stat-label">THE CHALLENGE</span><strong>3 <small>balls</small></strong><span className="stat-caption">Make every shot count</span></div>
         <div><span className="stat-label">DISCOVER</span><strong>05 <small>risks</small></strong><span className="stat-caption">Learn what affects our lungs</span></div>
-        <div className="stat-prize"><span className="stat-label">GIFT VOUCHER TARGET</span><strong>15,000 <small>pts</small></strong><span className="stat-caption">Reach the score to qualify</span></div>
+        <div className="stat-prize"><span className="stat-label">GIFT VOUCHER TARGET</span><strong>20,000 <small>pts</small></strong><span className="stat-caption">Reach the score to qualify</span></div>
       </section>
 
       <section className="how-section" id="how-it-works">
@@ -74,7 +74,7 @@ export default function Home() {
         <div className="steps-grid">
           <article className="step-card"><span className="step-number">01 / PLAY</span><div className="step-icon">↗</div><h3>Launch in</h3><p>Start as a guest and get straight to the pinball table.</p></article>
           <article className="step-card"><span className="step-number">02 / DISCOVER</span><div className="step-icon">◎</div><h3>Know the risks</h3><p>Explore common factors that can affect respiratory health.</p></article>
-          <article className="step-card"><span className="step-number">03 / SCORE</span><div className="step-icon">✳</div><h3>Reach the target</h3><p>Submit your score. Reach 15,000 points to qualify for a gift voucher.</p></article>
+          <article className="step-card"><span className="step-number">03 / SCORE</span><div className="step-icon">✳</div><h3>Reach the target</h3><p>Submit your score. Reach 20,000 points to qualify for a gift voucher.</p></article>
         </div>
       </section>
       <section className="home-bottom-cta"><div><span className="home-kicker">READY WHEN YOU ARE</span><h2>Take your shot.</h2></div><Link className="home-play-button" to="/play">Play Lung Pinball <span aria-hidden="true">↗</span></Link></section>
