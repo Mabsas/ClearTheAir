@@ -700,19 +700,42 @@ function draw() {
   ctx.textAlign = 'center';
   for (const t of targets) {
     if (t.alive && t.visible) {
+      // Stylized germ silhouette: soft membrane, short surface spikes and inner details.
+      ctx.save();
+      ctx.translate(t.x, t.y);
+      const wobble = Math.sin(time * 2.2 + t.seed) * 1.2;
+      const spikeCount = 9;
+      ctx.shadowColor = SMOG; ctx.shadowBlur = 12;
+      ctx.strokeStyle = SMOG; ctx.fillStyle = '#3B2B1D'; ctx.lineWidth = 1.8;
+      for (let k = 0; k < spikeCount; k++) {
+        const a = k / spikeCount * Math.PI * 2 + t.seed * 0.12;
+        const inner = t.r * 0.78;
+        const outer = t.r + 4 + Math.sin(time * 2 + k + t.seed) * 1.1;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * inner, Math.sin(a) * inner);
+        ctx.lineTo(Math.cos(a) * outer, Math.sin(a) * outer);
+        ctx.stroke();
+        circle(Math.cos(a) * outer, Math.sin(a) * outer, 2.1);
+        ctx.fill(); ctx.stroke();
+      }
+      ctx.shadowBlur = 0;
       ctx.beginPath();
-      for (let k = 0; k <= 10; k++) {
-        const a = k / 10 * Math.PI * 2, rr = t.r * (0.88 + 0.16 * Math.sin(k * 2.3 + t.seed + time * 2));
-        const x = t.x + Math.cos(a) * rr, y = t.y + Math.sin(a) * rr;
+      for (let k = 0; k <= 24; k++) {
+        const a = k / 24 * Math.PI * 2;
+        const rr = t.r * (0.88 + 0.09 * Math.sin(k * 1.7 + t.seed + time * 1.7)) + wobble;
+        const x = Math.cos(a) * rr, y = Math.sin(a) * rr;
         k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
       }
-      ctx.closePath();
-      ctx.shadowColor = SMOG; ctx.shadowBlur = 10;
-      ctx.fillStyle = '#3B2B1D'; ctx.fill(); ctx.shadowBlur = 0;
-      ctx.strokeStyle = SMOG; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = 'rgba(217,161,90,0.7)';
-      circle(t.x - 4, t.y - 3, 2.2); ctx.fill(); circle(t.x + 5, t.y + 2, 1.8); ctx.fill(); circle(t.x - 1, t.y + 6, 1.5); ctx.fill();
-      ctx.fillStyle = SMOG;
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(217,161,90,0.28)';
+      circle(-3, -2, t.r * 0.48); ctx.fill();
+      ctx.strokeStyle = 'rgba(217,161,90,0.85)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(-3, -2, t.r * 0.48, -0.9, 1.8); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,211,145,0.9)';
+      circle(-5, -4, 2.1); ctx.fill();
+      circle(5, 3, 2.4); ctx.fill();
+      circle(1, -7, 1.4); ctx.fill();
+      ctx.restore();
     } else {
       ctx.setLineDash([4, 5]); circle(t.x, t.y, t.r); ctx.strokeStyle = 'rgba(234,245,240,0.25)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);
       if (t.flash > 0) { circle(t.x, t.y, t.r + (1 - t.flash) * 30); ctx.strokeStyle = `rgba(217,161,90,${t.flash})`; ctx.lineWidth = 3; ctx.stroke(); }
