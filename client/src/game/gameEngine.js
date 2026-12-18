@@ -1,4 +1,6 @@
 
+import { apiRequest } from "../services/api.js";
+
 export function mountLungPinball(root) {
 'use strict';
 const cleanups = [];
@@ -92,6 +94,7 @@ const generalFacts = [
 
 /* ---------- State ---------- */
 let state = 'attract', score = 0, balls = BALLS, mult = 1, ballSave = 0, oxy = 0;
+let gameSessionId = null, startingGame = false, savingScore = false, leaderboardRequest = 0;
 const ball = { x: 575, y: 950, vx: 0, vy: 0, live: false, armSave: false, stuck: 0 };
 let charge = 0, plungerHeld = false, boostT = 0;
 let trail = [], particles = [], popups = [];
@@ -400,7 +403,23 @@ function drain() {
 function releaseAll() {
   hc.L = hc.R = hc.P = 0; LF.pressed = RF.pressed = false; plungerHeld = false; charge = 0; ptrs.clear();
 }
-function startGame() {
+async function startGame() {
+  if (startingGame || state === 'play') return;
+  startingGame = true;
+  $('startBtn').disabled = true;
+  $('againBtn').disabled = true;
+  $('prizeHint').textContent = 'Preparing your game...';
+  try {
+    const response = await apiRequest('/game/sessions', { method: 'POST' });
+    gameSessionId = response.session?.id;
+    if (!gameSessionId) throw new Error('Could not create a game session. Please try again.');
+  } catch (error) {
+    $('prizeHint').textContent = error.message || 'Unable to connect. Please try again.';
+    startingGame = false;
+    $('startBtn').disabled = false;
+    $('againBtn').disabled = false;
+    return;
+  }
   score = 0; balls = BALLS; mult = 1; ballSave = 0; oxy = 0; resetTargetsT = 0;
   comboCount = 0; comboT = 0; comboMultiplier = 1;
   bestCombo = 0; oxygenCollected = 0; boostsActivated = 0; clearedRiskFactors = new Set();
@@ -413,6 +432,10 @@ function startGame() {
   state = 'play';
   $('startScreen').classList.add('hidden'); $('overScreen').classList.add('hidden');
   serve(true);
+  $('prizeHint').textContent = `Score ${PRIZE_SCORE.toLocaleString('en-US')} or more to win a gift.`;
+  startingGame = false;
+  $('startBtn').disabled = false;
+  $('againBtn').disabled = false;
   try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume && ac.resume(); } catch (e) {}
 }
 function gameOver() {
@@ -430,7 +453,8 @@ function gameOver() {
   $('achievementList').innerHTML = achievements.length
     ? achievements.map(name => `<span class="achievement-chip">✦ ${name}</span>`).join('')
     : '<span class="achievement-empty">Keep playing to unlock achievements.</span>';
-  $('prize').classList.toggle('hidden', score < PRIZE_SCORE);
+  $('prize').classList.add('hidden');
+  $('prize').textContent = 'Your score qualifies. Save your score to receive a voucher.';
   $('entry').classList.remove('hidden'); $('rank').classList.add('hidden');
   $('nameIn').value = '';
   $('overScreen').classList.remove('hidden');
@@ -441,31 +465,74 @@ function toAttract() {
   renderBoards();
 }
 
-/* ---------- Leaderboard (stored on this device only) ---------- */
-const KEY = 'clearTheAir.scores.v1';
-function loadScores() { try { const a = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-function storeScores(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
-function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-function renderBoards() {
-  const list = loadScores().slice(0, 5);
-  const html = list.length
-    ? list.map(e => `<li><span class="n">${esc(e.n)}</span><span class="s">${Number(e.s).toLocaleString('en-US')}</span></li>`).join('')
-    : '<li class="empty">No scores yet. Be the first.</li>';
-  $('boardSide').innerHTML = html; $('boardStart').innerHTML = html;
+/* ---------- Shared event leaderboard and score submission ---------- */
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
 }
-function saveScore() {
-  if (state !== 'over' || $('entry').classList.contains('hidden')) return;
+
+async function renderBoards() {
+  const requestId = ++leaderboardRequest;
+  const boards = [$('boardSide'), $('boardStart')];
+  try {
+    const response = await apiRequest('/game/leaderboard?limit=5');
+    if (requestId !== leaderboardRequest) return;
+    const list = Array.isArray(response.scores) ? response.scores : [];
+    const html = list.length
+      ? list.map((entry, index) =>
+          `<li><span class="n">${index + 1}. ${esc(entry.name)}</span><span class="s">${Number(entry.score).toLocaleString('en-US')}</span></li>`
+        ).join('')
+      : '<li class="empty">No scores yet. Be the first.</li>';
+    boards.forEach(board => { if (board) board.innerHTML = html; });
+  } catch {
+    if (requestId !== leaderboardRequest) return;
+    boards.forEach(board => {
+      if (board) board.innerHTML = '<li class="empty">Leaderboard is temporarily unavailable.</li>';
+    });
+  }
+}
+
+async function saveScore() {
+  if (state !== 'over' || $('entry').classList.contains('hidden') || savingScore) return;
+  if (!gameSessionId) {
+    $('rank').textContent = 'Your game session is missing. Please start a new game.';
+    $('rank').classList.remove('hidden');
+    return;
+  }
+
   const n = ($('nameIn').value || '').trim().slice(0, 16) || 'Player';
-  const entry = { n, s: score, d: Date.now() };
-  const list = loadScores(); list.push(entry);
-  list.sort((a, b) => b.s - a.s || a.d - b.d);
-  const top = list.slice(0, 50); storeScores(top);
-  const rank = top.indexOf(entry) + 1;
-  $('entry').classList.add('hidden');
-  const r = $('rank'); r.classList.remove('hidden');
-  r.textContent = rank > 0 ? `${n}, you're number ${rank} on the board.` : 'Score saved.';
-  $('nameIn').blur();
-  renderBoards();
+  savingScore = true;
+  $('saveBtn').disabled = true;
+  $('saveBtn').textContent = 'Saving...';
+  try {
+    const response = await apiRequest('/game/scores', {
+      method: 'POST',
+      body: JSON.stringify({ sessionId: gameSessionId, playerName: n, score })
+    });
+    $('entry').classList.add('hidden');
+    const rank = $('rank');
+    rank.classList.remove('hidden');
+    rank.textContent = `${n}, your score has been saved to the event leaderboard.`;
+    if (response.eligible && response.voucher?.token) {
+      const prize = $('prize');
+      prize.textContent = `You've earned a gift! Keep this voucher code for staff: ${response.voucher.token}`;
+      prize.classList.remove('hidden');
+    } else {
+      $('prize').classList.add('hidden');
+    }
+    gameSessionId = null;
+    $('nameIn').blur();
+    await renderBoards();
+  } catch (error) {
+    const rank = $('rank');
+    rank.textContent = error.message || 'Could not save your score. Please try again.';
+    rank.classList.remove('hidden');
+  } finally {
+    savingScore = false;
+    $('saveBtn').disabled = false;
+    $('saveBtn').textContent = 'Save score';
+  }
 }
 
 function activateBoost() {
@@ -543,6 +610,7 @@ listen($('startBtn'), 'click', startGame);
 listen($('againBtn'), 'click', startGame);
 listen($('saveBtn'), 'click', saveScore);
 let clearArmed = false;
+$('clearBtn').hidden = true;
 listen($('clearBtn'), 'click', () => {
   const b = $('clearBtn');
   if (!clearArmed) { clearArmed = true; b.textContent = 'Tap again to clear all scores'; setTimeout(() => { clearArmed = false; b.textContent = 'Clear scores'; }, 3000); return; }
