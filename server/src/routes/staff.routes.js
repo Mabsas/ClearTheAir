@@ -8,15 +8,15 @@ const TOKEN_TTL_MS = 8 * 60 * 60 * 1000;
 
 function sign(payload) {
   const encoded = Buffer.from(JSON.stringify(payload)).toString("base64url");
-  const signature = createHmac("sha256", env.staffPin).update(encoded).digest("base64url");
+  const signature = createHmac("sha256", env.staffTokenSecret).update(encoded).digest("base64url");
   return encoded + "." + signature;
 }
 
 function verify(token) {
-  if (!env.staffPin || typeof token !== "string") return false;
+  if (!env.staffTokenSecret || typeof token !== "string") return false;
   const [encoded, signature] = token.split(".");
   if (!encoded || !signature) return false;
-  const expected = createHmac("sha256", env.staffPin).update(encoded).digest();
+  const expected = createHmac("sha256", env.staffTokenSecret).update(encoded).digest();
   let supplied;
   try { supplied = Buffer.from(signature, "base64url"); } catch { return false; }
   if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) return false;
@@ -45,7 +45,7 @@ function tokenHash(token) {
 }
 
 router.post("/login", (req, res) => {
-  if (!env.staffPin) return res.status(503).json({ success: false, message: "Staff access has not been configured." });
+  if (!env.staffPin || !env.staffTokenSecret) return res.status(503).json({ success: false, message: "Staff access has not been configured." });
   const pin = typeof req.body?.pin === "string" ? req.body.pin : "";
   const expected = Buffer.from(env.staffPin);
   const supplied = Buffer.from(pin);
