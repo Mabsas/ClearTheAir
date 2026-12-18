@@ -145,6 +145,24 @@ function burst(x, y, col, n) {
     particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0, life: 0.35 + Math.random() * 0.35, col });
   }
 }
+function sparkBurst(x, y) {
+  // Short, bright streaks shoot outward from the alveolus on every clean hit.
+  for (let i = 0; i < 13; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const speed = 190 + Math.random() * 330;
+    const life = 0.18 + Math.random() * 0.2;
+    particles.push({
+      x: x + Math.cos(a) * 9,
+      y: y + Math.sin(a) * 9,
+      vx: Math.cos(a) * speed,
+      vy: Math.sin(a) * speed,
+      t: 0, life,
+      col: i % 4 === 0 ? '#FFFFFF' : '#83E2C5',
+      spark: true,
+      size: 1.2 + Math.random() * 1.5
+    });
+  }
+}
 const factEl = $('factText');
 function showFact(text) {
   factT = 0;
@@ -236,7 +254,7 @@ function step(dt) {
       if (b.cool <= 0) {
         b.flash = 1; b.cool = 0.08;
         const oxygenGain = Math.min(0.12, 1 - oxy); oxy += oxygenGain; oxygenCollected += oxygenGain;
-        add(100, b.x, b.y - 34); burst(b.x, b.y, '#83E2C5', 8);
+        add(100, b.x, b.y - 34); burst(b.x, b.y, '#83E2C5', 5); sparkBurst(b.x, b.y);
         beep(480 + Math.random() * 240, 0.07, 'square', 0.07);
       }
     }
@@ -882,7 +900,29 @@ function draw() {
   }
 
   // particles and score popups
-  for (const p of particles) { ctx.globalAlpha = 1 - p.t / p.life; circle(p.x, p.y, 2.4); ctx.fillStyle = p.col; ctx.fill(); }
+  for (const p of particles) {
+    const lifeRatio = Math.max(0, 1 - p.t / p.life);
+    ctx.globalAlpha = lifeRatio;
+    if (p.spark) {
+      const speed = Math.hypot(p.vx, p.vy) || 1;
+      const tail = p.size * 4.5;
+      ctx.save();
+      ctx.strokeStyle = p.col;
+      ctx.lineWidth = p.size * lifeRatio;
+      ctx.lineCap = 'round';
+      ctx.shadowColor = '#83E2C5';
+      ctx.shadowBlur = 9;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x - (p.vx / speed) * tail, p.y - (p.vy / speed) * tail);
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      circle(p.x, p.y, 2.4);
+      ctx.fillStyle = p.col;
+      ctx.fill();
+    }
+  }
   ctx.globalAlpha = 1;
   ctx.font = '700 22px "Big Shoulders Display", sans-serif'; ctx.textAlign = 'center';
   for (const p of popups) { ctx.globalAlpha = 1 - p.t / 0.9; ctx.fillStyle = INK; ctx.fillText(p.text, p.x, p.y - p.t * 40); }
