@@ -16,7 +16,7 @@ export const env = {
   clientOrigin: process.env.CLIENT_ORIGIN || "http://localhost:5173",
   staffPin: process.env.STAFF_PIN,
   staffTokenSecret: process.env.STAFF_TOKEN_SECRET,
-  prizeScore: Number(process.env.PRIZE_SCORE || 15000)
+  prizeScore: Number(process.env.PRIZE_SCORE || 20000)
 };
 
 if (!env.databaseUrl) console.warn("DATABASE_URL is not set.");
