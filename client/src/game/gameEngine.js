@@ -146,20 +146,20 @@ function burst(x, y, col, n) {
   }
 }
 function sparkBurst(x, y) {
-  // Short, bright streaks shoot outward from the alveolus on every clean hit.
-  for (let i = 0; i < 13; i++) {
-    const a = Math.random() * Math.PI * 2;
-    const speed = 190 + Math.random() * 330;
-    const life = 0.18 + Math.random() * 0.2;
+  // A clearly visible radial spray of bright oxygen sparks on every bumper impact.
+  for (let i = 0; i < 22; i++) {
+    const a = (i / 22) * Math.PI * 2 + (Math.random() - 0.5) * 0.24;
+    const speed = 260 + Math.random() * 420;
+    const life = 0.32 + Math.random() * 0.24;
     particles.push({
-      x: x + Math.cos(a) * 9,
-      y: y + Math.sin(a) * 9,
+      x: x + Math.cos(a) * 13,
+      y: y + Math.sin(a) * 13,
       vx: Math.cos(a) * speed,
       vy: Math.sin(a) * speed,
       t: 0, life,
-      col: i % 4 === 0 ? '#FFFFFF' : '#83E2C5',
+      col: i % 5 === 0 ? '#FFFFFF' : (i % 3 === 0 ? '#B9FFE8' : '#83E2C5'),
       spark: true,
-      size: 1.2 + Math.random() * 1.5
+      size: 2.2 + Math.random() * 1.8
     });
   }
 }
@@ -726,7 +726,7 @@ function draw() {
       ctx.strokeStyle = SMOG;
       ctx.fillStyle = '#3B2B1D';
       ctx.shadowColor = SMOG;
-      ctx.shadowBlur = 9;
+      ctx.shadowBlur = 15;
 
       // Short outer spikes make the target read as a germ, without enlarging it.
       for (let k = 0; k < spikeCount; k++) {
@@ -905,10 +905,10 @@ function draw() {
     ctx.globalAlpha = lifeRatio;
     if (p.spark) {
       const speed = Math.hypot(p.vx, p.vy) || 1;
-      const tail = p.size * 4.5;
+      const tail = p.size * 8.5 * (0.55 + lifeRatio * 0.45);
       ctx.save();
       ctx.strokeStyle = p.col;
-      ctx.lineWidth = p.size * lifeRatio;
+      ctx.lineWidth = Math.max(1.1, p.size * lifeRatio);
       ctx.lineCap = 'round';
       ctx.shadowColor = '#83E2C5';
       ctx.shadowBlur = 9;
