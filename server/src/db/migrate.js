@@ -1,5 +1,5 @@
 import pg from "pg";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { env } from "../config/env.js";
 
 const { Pool } = pg;
@@ -16,12 +16,17 @@ const migrationPool = new Pool({
 });
 
 try {
-  const sql = await readFile(
-    new URL("../../migrations/001_initial_schema.sql", import.meta.url),
-    "utf8"
-  );
-  await migrationPool.query(sql);
-  console.log("Database migration completed.");
+  const migrationDirectory = new URL("../../migrations/", import.meta.url);
+  const files = (await readdir(migrationDirectory))
+    .filter((file) => /^\d+_.*\.sql$/.test(file))
+    .sort();
+
+  for (const file of files) {
+    const sql = await readFile(new URL(file, migrationDirectory), "utf8");
+    await migrationPool.query(sql);
+    console.log(`Applied ${file}`);
+  }
+  console.log("Database migrations completed.");
 } catch (error) {
   console.error("Migration failed:", error.message);
   process.exitCode = 1;
