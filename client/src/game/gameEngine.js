@@ -512,9 +512,9 @@ function hud() {
   $('ballPips').innerHTML = Array.from({ length: BALLS }, (_, i) => `<span class="pip${i < shownBalls ? ' on' : ''}"></span>`).join('');
   $('riskPips').innerHTML = targets.map(t => `<span class="pip${!t.alive ? ' on' : ''}"></span>`).join('');
   $('oxygenFill').style.width = Math.round(oxy * 100) + '%';
-  $('oxygenValue').textContent = boostT > 0 ? `Boost enabled · ${Math.ceil(boostT)}s remaining` : Math.round(oxy * 100) + '% charged';
+  $('oxygenValue').textContent = boostT > 0 ? 'Boost active' : Math.round(oxy * 100) + '% charged';
   $('boostBtn').disabled = true;
-  $('boostBtn').textContent = boostT > 0 ? `BOOST ACTIVE · ${Math.ceil(boostT)}s` : 'AUTOMATIC BOOST';
+  $('boostBtn').textContent = 'AUTOMATIC BOOST';
 }
 
 /* ---------- Drawing ---------- */
@@ -695,8 +695,32 @@ function draw() {
   }
 
   if (boostT > 0) {
-    ctx.save(); ctx.strokeStyle = `rgba(131,226,197,${0.18 + 0.12 * Math.sin(time * 8)})`; ctx.lineWidth = 8; ctx.shadowColor = O2; ctx.shadowBlur = 26;
-    ctx.strokeRect(24, 24, 522, 930); ctx.restore();
+    const pulse = 0.72 + 0.28 * Math.sin(time * 9);
+    const label = 'BOOST ENABLED';
+    const timer = `${Math.ceil(boostT)}s`;
+    ctx.save();
+    // Soft breathing halo around the board while the temporary boost is active.
+    ctx.strokeStyle = `rgba(131,226,197,${0.18 + 0.12 * pulse})`;
+    ctx.lineWidth = 8; ctx.shadowColor = O2; ctx.shadowBlur = 26;
+    ctx.strokeRect(24, 24, 522, 930);
+    // Floating status badge at the upper edge of the lungs.
+    const bx = 285, by = 350, bw = 196, bh = 42;
+    ctx.shadowColor = O2; ctx.shadowBlur = 18 + pulse * 12;
+    ctx.fillStyle = `rgba(7,35,38,${0.82 + pulse * 0.08})`;
+    ctx.strokeStyle = `rgba(131,226,197,${0.72 + pulse * 0.2})`;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(bx - bw/2 + 12, by - bh/2); ctx.lineTo(bx + bw/2 - 12, by - bh/2);
+    ctx.quadraticCurveTo(bx + bw/2, by - bh/2, bx + bw/2, by - bh/2 + 12);
+    ctx.lineTo(bx + bw/2, by + bh/2 - 12); ctx.quadraticCurveTo(bx + bw/2, by + bh/2, bx + bw/2 - 12, by + bh/2);
+    ctx.lineTo(bx - bw/2 + 12, by + bh/2); ctx.quadraticCurveTo(bx - bw/2, by + bh/2, bx - bw/2, by + bh/2 - 12);
+    ctx.lineTo(bx - bw/2, by - bh/2 + 12); ctx.quadraticCurveTo(bx - bw/2, by - bh/2, bx - bw/2 + 12, by - bh/2); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 0; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#A5F0D8'; ctx.font = '800 17px "Big Shoulders Display", sans-serif';
+    ctx.fillText(label, bx - 12, by + 1);
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '800 18px "Big Shoulders Display", sans-serif';
+    ctx.fillText(timer, bx + 75, by + 1);
+    ctx.restore();
   }
   // ball: an oxygen bubble
   if (ball.live) {
