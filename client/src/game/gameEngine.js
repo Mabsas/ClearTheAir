@@ -636,26 +636,29 @@ listen($('saveBtn'), 'click', saveScore);
 
 const voucherModal = document.createElement('section');
 voucherModal.className = 'voucher-modal hidden';
-voucherModal.innerHTML = '<div class="voucher-modal-card"><button type="button" class="voucher-modal-close" aria-label="Close voucher">×</button><span class="prize-kicker">YOUR EVENT VOUCHER</span><h2>My Voucher</h2><p class="voucher-modal-status">Checking your voucher...</p><div class="voucher-modal-qr"><img alt="Your voucher QR code"></div><p class="voucher-modal-help">Show this QR code to event staff.</p></div>';
+voucherModal.innerHTML = '<div class="voucher-modal-card"><button type="button" class="voucher-modal-close" aria-label="Close voucher">×</button><span class="prize-kicker">YOUR EVENT VOUCHER</span><h2>My Voucher</h2><p class="voucher-modal-status">Checking your voucher...</p><div class="voucher-modal-qr hidden"><img alt="Your voucher QR code"></div><p class="voucher-modal-help">Show this QR code to event staff.</p></div>';
 root.appendChild(voucherModal);
 async function showMyVoucher() {
   const status = voucherModal.querySelector('.voucher-modal-status');
   const image = voucherModal.querySelector('img');
+  const qrFrame = voucherModal.querySelector('.voucher-modal-qr');
   const help = voucherModal.querySelector('.voucher-modal-help');
   voucherModal.classList.remove('hidden');
   status.textContent = 'Checking your voucher...';
   image.hidden = true;
+  qrFrame.classList.add('hidden');
   try {
     const result = await apiRequest('/game/players/' + localPlayer.id + '/voucher');
     if (!result.voucher) {
-      status.textContent = 'No voucher has been issued yet. Reach ' + PRIZE_SCORE.toLocaleString('en-US') + ' points to qualify.';
-      help.textContent = 'Your voucher will appear here once you qualify.';
+      status.textContent = 'Play to get your voucher and redeem exciting gifts.';
+      help.textContent = 'Score ' + PRIZE_SCORE.toLocaleString('en-US') + ' points or more to unlock a gift voucher.';
       return;
     }
     status.textContent = result.voucher.status === 'REDEEMED' ? 'Already redeemed' : 'Ready to redeem';
     if (result.voucher.token) {
       image.src = await QRCode.toDataURL(result.voucher.token, { errorCorrectionLevel: 'M', margin: 2, width: 260, color: { dark: '#07151A', light: '#FFFFFF' } });
       image.hidden = false;
+      qrFrame.classList.remove('hidden');
       help.textContent = 'Qualifying score: ' + Number(result.player.bestScore).toLocaleString('en-US') + '. Show this QR code to event staff.';
     } else {
       help.textContent = 'This older voucher cannot be recovered as a QR. Please contact event staff.';
