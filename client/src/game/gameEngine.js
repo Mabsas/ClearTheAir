@@ -556,6 +556,26 @@ function drawBody() {
     ctx.save(); lungShape(); ctx.clip();
     ctx.strokeStyle = `rgba(234,244,247,${0.16 + oxy * 0.2})`; ctx.lineCap = 'round';
     for (const [x1, y1, x2, y2, d] of tree) { ctx.lineWidth = d * 0.9; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+    if (boostT > 0) {
+      // Electric oxygen pulses travel along the branching alveolar nerves during boost.
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      tree.forEach(([x1, y1, x2, y2, d], i) => {
+        const phase = (time * (1.35 + d * 0.12) + i * 0.173) % 1;
+        const flicker = 0.55 + 0.45 * Math.sin(time * 18 + i * 2.7);
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = `rgba(83,225,205,${0.2 + flicker * 0.28})`;
+        ctx.lineWidth = Math.max(1, d * 0.72);
+        ctx.shadowColor = '#63F5D2'; ctx.shadowBlur = 7 + flicker * 9;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+
+        const px = x1 + (x2 - x1) * phase;
+        const py = y1 + (y2 - y1) * phase;
+        ctx.fillStyle = '#D9FFF3'; ctx.shadowColor = '#8BFFE0'; ctx.shadowBlur = 13;
+        ctx.beginPath(); ctx.arc(px, py, 1.8 + flicker * 1.5, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.restore();
+    }
     ctx.restore();
     lungShape(); ctx.strokeStyle = 'rgba(234,245,240,0.6)'; ctx.lineWidth = 2.5; ctx.stroke();
   });
