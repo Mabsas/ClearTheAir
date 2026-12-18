@@ -99,6 +99,8 @@ let toastMsg = '', toastT = 0, resetTargetsT = 0, overIdle = 0, factT = 0, factI
 const hc = { L: 0, R: 0, P: 0 };
 let slingChain = 0;
 let comboCount = 0, comboT = 0, comboMultiplier = 1;
+let bestCombo = 0, oxygenCollected = 0, boostsActivated = 0;
+let clearedRiskFactors = new Set();
 
 /* ---------- Sound ---------- */
 let ac = null, soundOn = true;
@@ -232,7 +234,8 @@ function step(dt) {
       if (out < 720) { ball.vx += hit.nx * (720 - out); ball.vy += hit.ny * (720 - out); }
       slingChain = 0;
       if (b.cool <= 0) {
-        b.flash = 1; b.cool = 0.08; oxy = Math.min(1, oxy + 0.12);
+        b.flash = 1; b.cool = 0.08;
+        const oxygenGain = Math.min(0.12, 1 - oxy); oxy += oxygenGain; oxygenCollected += oxygenGain;
         add(100, b.x, b.y - 34); burst(b.x, b.y, '#83E2C5', 8);
         beep(480 + Math.random() * 240, 0.07, 'square', 0.07);
       }
@@ -252,7 +255,8 @@ function step(dt) {
   for (const gate of airflowGates) {
     const near = Math.hypot(ball.x - gate.x, ball.y - gate.y) < 23;
     if (near && !gate.inside && gate.cool <= 0) {
-      gate.flash = 1; gate.cool = 1.1; oxy = Math.min(1, oxy + 0.2);
+      gate.flash = 1; gate.cool = 1.1;
+      const oxygenGain = Math.min(0.2, 1 - oxy); oxy += oxygenGain; oxygenCollected += oxygenGain;
       add(300, gate.x, gate.y - 28); burst(gate.x, gate.y, O2, 12);
       toast('Airflow route! +oxygen'); beep(720, 0.08, 'sine', 0.08);
     }
@@ -263,7 +267,8 @@ function step(dt) {
     if (colCircle(t.x, t.y, t.r, 0.5)) {
       t.hits++; t.flash = 1; slingChain = 0;
       comboCount++; comboT = 4.2; comboMultiplier = Math.min(3, comboCount);
-      if (t.hits >= t.hitsRequired) t.alive = false;
+      bestCombo = Math.max(bestCombo, comboMultiplier);
+      if (t.hits >= t.hitsRequired) { t.alive = false; clearedRiskFactors.add(t.label); }
       add(t.hitsRequired > 1 && t.alive ? 180 : 500, t.x, t.y - 26);
       burst(t.x, t.y, '#D9A15A', t.alive ? 8 : 16);
       if (comboCount > 1) toast(`COMBO ×${comboMultiplier}!`);
@@ -380,6 +385,7 @@ function releaseAll() {
 function startGame() {
   score = 0; balls = BALLS; mult = 1; ballSave = 0; oxy = 0; resetTargetsT = 0;
   comboCount = 0; comboT = 0; comboMultiplier = 1;
+  bestCombo = 0; oxygenCollected = 0; boostsActivated = 0; clearedRiskFactors = new Set();
   lanes.forEach(l => { l.lit = false; l.inside = false; });
   targets.forEach(t => { t.alive = true; t.hits = 0; t.visible = true; t.x = t.homeX; t.y = t.homeY; });
   airflowGates.forEach(g => { g.inside = false; g.cool = 0; g.flash = 0; });
@@ -394,6 +400,18 @@ function startGame() {
 function gameOver() {
   state = 'over'; ball.live = false; releaseAll(); overIdle = 0;
   $('finalScore').textContent = score.toLocaleString('en-US');
+  $('statRisks').textContent = `${clearedRiskFactors.size}/5`;
+  $('statCombo').textContent = `×${bestCombo}`;
+  $('statOxygen').textContent = `${Math.round(oxygenCollected * 100)}%`;
+  $('statBoosts').textContent = String(boostsActivated);
+  const achievements = [];
+  if (clearedRiskFactors.size === 5) achievements.push('Risk Buster');
+  if (boostsActivated >= 2) achievements.push('Oxygen Master');
+  if (bestCombo >= 3) achievements.push('Combo Ace');
+  if (score >= PRIZE_SCORE) achievements.push('High Scorer');
+  $('achievementList').innerHTML = achievements.length
+    ? achievements.map(name => `<span class="achievement-chip">✦ ${name}</span>`).join('')
+    : '<span class="achievement-empty">Keep playing to unlock achievements.</span>';
   $('prize').classList.toggle('hidden', score < PRIZE_SCORE);
   $('entry').classList.remove('hidden'); $('rank').classList.add('hidden');
   $('nameIn').value = '';
@@ -434,6 +452,7 @@ function saveScore() {
 
 function activateBoost() {
   if (state !== 'play' || oxy < 1 || boostT > 0) return;
+  boostsActivated++;
   oxy = 0;
   boostT = 5;
   ballSave = Math.max(ballSave, 5);
