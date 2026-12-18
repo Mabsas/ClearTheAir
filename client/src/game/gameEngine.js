@@ -7,7 +7,7 @@ export function mountLungPinball(root) {
 const cleanups = [];
 function listen(target, type, handler, options) { target.addEventListener(type, handler, options); cleanups.push(() => target.removeEventListener(type, handler, options)); }
 /* ---------- Settings stall staff may want to change ---------- */
-const PRIZE_SCORE = 15000;   // score needed for a gift
+const PRIZE_SCORE = 20000;   // score needed for a gift
 const BALLS = 3;
 const BALL_SAVE_SECONDS = 7; // grace period after each launch
 
@@ -636,7 +636,7 @@ listen($('saveBtn'), 'click', saveScore);
 
 const voucherModal = document.createElement('section');
 voucherModal.className = 'voucher-modal hidden';
-voucherModal.innerHTML = '<div class="voucher-modal-card"><button type="button" class="voucher-modal-close" aria-label="Close voucher">×</button><span class="prize-kicker">YOUR EVENT VOUCHER</span><h2>My Voucher</h2><p class="voucher-modal-status">Checking your voucher...</p><div class="voucher-modal-qr hidden"><img alt="Your voucher QR code"></div><p class="voucher-modal-help">Show this QR code to event staff.</p></div>';
+voucherModal.innerHTML = '<div class="voucher-modal-card"><button type="button" class="voucher-modal-close" aria-label="Close voucher">×</button><span class="prize-kicker">YOUR EVENT VOUCHER</span><h2>No Voucher Available</h2><p class="voucher-modal-status">Checking your voucher...</p><div class="voucher-modal-qr hidden"><img alt="Your voucher QR code"></div><p class="voucher-modal-help">Show this QR code to event staff.</p></div>';
 root.appendChild(voucherModal);
 async function showMyVoucher() {
   const status = voucherModal.querySelector('.voucher-modal-status');
