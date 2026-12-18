@@ -96,6 +96,18 @@ const generalFacts = [
 /* ---------- State ---------- */
 let state = 'attract', score = 0, balls = BALLS, mult = 1, ballSave = 0, oxy = 0;
 let gameSessionId = null, startingGame = false, savingScore = false, leaderboardRequest = 0;
+const PLAYER_STORAGE_KEY = 'clearTheAir.player.v1';
+const PLAYER_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+function loadPlayer() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PLAYER_STORAGE_KEY) || 'null');
+    if (saved && PLAYER_ID_RE.test(saved.id)) return saved;
+  } catch (error) {}
+  const player = { id: crypto.randomUUID(), name: null };
+  try { localStorage.setItem(PLAYER_STORAGE_KEY, JSON.stringify(player)); } catch (error) {}
+  return player;
+}
+let localPlayer = loadPlayer();
 const ball = { x: 575, y: 950, vx: 0, vy: 0, live: false, armSave: false, stuck: 0 };
 let charge = 0, plungerHeld = false, boostT = 0;
 let trail = [], particles = [], popups = [];
@@ -411,7 +423,7 @@ async function startGame() {
   $('againBtn').disabled = true;
   $('prizeHint').textContent = 'Preparing your game...';
   try {
-    const response = await apiRequest('/game/sessions', { method: 'POST' });
+    const response = await apiRequest('/game/sessions', { method: 'POST', body: JSON.stringify({ playerId: localPlayer.id }) });
     gameSessionId = response.session?.id;
     if (!gameSessionId) throw new Error('Could not create a game session. Please try again.');
   } catch (error) {
@@ -456,9 +468,17 @@ function gameOver() {
     : '<span class="achievement-empty">Keep playing to unlock achievements.</span>';
   $('prize').classList.add('hidden');
   $('prize').textContent = 'Your score qualifies. Save your score to receive a voucher.';
-  $('entry').classList.remove('hidden'); $('rank').classList.add('hidden');
-  $('nameIn').value = '';
+  $('rank').classList.add('hidden');
   $('overScreen').classList.remove('hidden');
+  if (localPlayer.name) {
+    $('entry').classList.add('hidden');
+    $('rank').textContent = 'Saving your latest score...';
+    $('rank').classList.remove('hidden');
+    submitScore(localPlayer.name);
+  } else {
+    $('entry').classList.remove('hidden');
+    $('nameIn').value = '';
+  }
 }
 function toAttract() {
   state = 'attract'; ball.live = false; releaseAll();
@@ -495,49 +515,49 @@ async function renderBoards() {
 }
 
 async function saveScore() {
-  if (state !== 'over' || $('entry').classList.contains('hidden') || savingScore) return;
-  if (!gameSessionId) {
-    $('rank').textContent = 'Your game session is missing. Please start a new game.';
-    $('rank').classList.remove('hidden');
-    return;
+  if (state !== 'over' || savingScore) return;
+  if (!localPlayer.name) {
+    const name = ($('nameIn').value || '').trim().slice(0, 16);
+    if (!name) { $('rank').textContent = 'Please enter your name to save your score.'; $('rank').classList.remove('hidden'); return; }
+    await submitScore(name);
   }
+}
 
-  const n = ($('nameIn').value || '').trim().slice(0, 16) || 'Player';
+async function submitScore(name) {
+  if (savingScore) return;
+  if (!gameSessionId) { $('rank').textContent = 'Your game session is missing. Please start a new game.'; $('rank').classList.remove('hidden'); return; }
   savingScore = true;
-  $('saveBtn').disabled = true;
-  $('saveBtn').textContent = 'Saving...';
+  $('saveBtn').disabled = true; $('saveBtn').textContent = 'Saving...';
   try {
-    const response = await apiRequest('/game/scores', {
-      method: 'POST',
-      body: JSON.stringify({ sessionId: gameSessionId, playerName: n, score })
-    });
+    const response = await apiRequest('/game/scores', { method: 'POST', body: JSON.stringify({ sessionId: gameSessionId, playerId: localPlayer.id, playerName: name, score }) });
+    localPlayer.name = response.player && response.player.name ? response.player.name : (localPlayer.name || name);
+    try { localStorage.setItem(PLAYER_STORAGE_KEY, JSON.stringify(localPlayer)); } catch (error) {}
     $('entry').classList.add('hidden');
-    const rank = $('rank');
-    rank.classList.remove('hidden');
-    rank.textContent = `${n}, your score has been saved to the event leaderboard.`;
-    if (response.eligible && response.voucher?.token) {
-      const prize = $('prize');
-      const qr = $('voucherQr');
-      qr.src = await QRCode.toDataURL(response.voucher.token, {
-        errorCorrectionLevel: 'M', margin: 2, width: 240,
-        color: { dark: '#07151A', light: '#FFFFFF' }
-      });
-      prize.classList.remove('hidden');
-    } else {
-      $('prize').classList.add('hidden');
-    }
-    gameSessionId = null;
-    $('nameIn').blur();
-    await renderBoards();
+    const rank = $('rank'); rank.classList.remove('hidden');
+    rank.textContent = response.isNewHighScore
+      ? localPlayer.name + ', your new high score is ' + Number(response.bestScore).toLocaleString('en-US') + '!'
+      : 'Good try, ' + localPlayer.name + '! Your best score is still ' + Number(response.bestScore).toLocaleString('en-US') + '. Try again!';
+    if (response.voucher && response.voucher.status) await refreshVoucherCard();
+    else $('prize').classList.add('hidden');
+    gameSessionId = null; $('nameIn').blur(); await renderBoards();
   } catch (error) {
-    const rank = $('rank');
-    rank.textContent = error.message || 'Could not save your score. Please try again.';
-    rank.classList.remove('hidden');
-  } finally {
-    savingScore = false;
-    $('saveBtn').disabled = false;
-    $('saveBtn').textContent = 'Save score';
-  }
+    const rank = $('rank'); rank.textContent = error.message || 'Could not save your score. Please try again.'; rank.classList.remove('hidden');
+    if (!localPlayer.name) $('entry').classList.remove('hidden');
+  } finally { savingScore = false; $('saveBtn').disabled = false; $('saveBtn').textContent = 'Save score'; }
+}
+
+async function refreshVoucherCard() {
+  const response = await apiRequest('/game/players/' + localPlayer.id + '/voucher');
+  const voucher = response.voucher;
+  if (!voucher || !voucher.token) { $('prize').classList.add('hidden'); return; }
+  const prize = $('prize');
+  let qr = $('voucherQr');
+  if (!qr && prize) { qr = document.createElement('img'); qr.id = 'voucherQr'; qr.alt = 'Your gift voucher QR code'; const frame = prize.querySelector('.voucher-qr-frame'); if (frame) frame.appendChild(qr); }
+  if (!qr || !prize) throw new Error('Voucher display is unavailable. Please refresh the game.');
+  qr.src = await QRCode.toDataURL(voucher.token, { errorCorrectionLevel: 'M', margin: 2, width: 240, color: { dark: '#07151A', light: '#FFFFFF' } });
+  const note = prize.querySelector('.prize-copy small');
+  if (note) note.textContent = voucher.status === 'REDEEMED' ? 'This voucher has already been redeemed.' : 'Show this QR code to event staff to redeem your voucher.';
+  prize.classList.remove('hidden');
 }
 
 function activateBoost() {
