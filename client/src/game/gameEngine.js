@@ -314,7 +314,7 @@ function update(dt) {
 
     if (ball.live && ball.y > H + 30) drain();
 
-    trail.push([ball.x, ball.y]); if (trail.length > 9) trail.shift();
+    trail.push([ball.x, ball.y, boostT > 0]); if (trail.length > 14) trail.shift();
   }
   if (state === 'play') targets.forEach(t => {
     if (t.behavior === 'erratic') {
@@ -781,7 +781,26 @@ function draw() {
   }
   // ball: an oxygen bubble
   if (ball.live) {
-    trail.forEach((p, i) => { circle(p[0], p[1], R * (0.4 + i / trail.length * 0.5)); ctx.fillStyle = `rgba(95,211,232,${i / trail.length * 0.22})`; ctx.fill(); });
+    // A tapered oxygen ribbon follows the ball; boosted segments glow brighter.
+    for (let i = 1; i < trail.length; i++) {
+      const a = trail[i - 1], b = trail[i];
+      const progress = i / (trail.length - 1);
+      const energized = boostT > 0 || a[2] || b[2];
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 1.5 + progress * (energized ? 9 : 6);
+      ctx.strokeStyle = energized
+        ? `rgba(131,226,197,${0.12 + progress * 0.42})`
+        : `rgba(131,226,197,${0.06 + progress * 0.25})`;
+      if (energized) { ctx.shadowColor = '#83E2C5'; ctx.shadowBlur = 10; }
+      ctx.stroke(); ctx.shadowBlur = 0;
+    }
+    // Tiny oxygen bubbles add texture without creating extra physics particles.
+    for (let i = 0; i < trail.length; i += 3) {
+      const p = trail[i], alpha = 0.08 + (i / trail.length) * 0.22;
+      circle(p[0], p[1], 1.5 + (i / trail.length) * 2.2);
+      ctx.fillStyle = `rgba(207,255,237,${alpha})`; ctx.fill();
+    }
     const bg = ctx.createRadialGradient(ball.x - 4, ball.y - 4, 1, ball.x, ball.y, R);
     bg.addColorStop(0, '#FFFFFF'); bg.addColorStop(0.65, '#DDF8EC'); bg.addColorStop(1, '#83E2C5');
     circle(ball.x, ball.y, R); ctx.shadowColor = '#B5F5DF'; ctx.shadowBlur = 16; ctx.fillStyle = bg; ctx.fill(); ctx.shadowBlur = 0;
