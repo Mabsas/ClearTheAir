@@ -445,3 +445,13 @@
 @media(max-height:760px){.pinball-root .prize-card{gap:5px;padding:8px 12px}.pinball-root .voucher-qr-frame img{width:100px;height:100px}}
 
 .pinball-root #myVoucherBtn{border-color:rgba(217,161,90,.4);color:#e6c18d}
+
+.pinball-root .voucher-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(2,12,15,.82);backdrop-filter:blur(8px)}
+.pinball-root .voucher-modal.hidden{display:none}
+.pinball-root .voucher-modal-card{position:relative;width:min(100%,390px);display:flex;flex-direction:column;align-items:center;gap:14px;padding:30px 24px;border:1px solid rgba(131,226,197,.25);border-radius:22px;background:linear-gradient(145deg,#123532,#091e21);box-shadow:0 24px 80px rgba(0,0,0,.45);text-align:center;color:#effaf5}
+.pinball-root .voucher-modal-card h2{margin:0;font:700 30px var(--display);color:#effaf5}
+.pinball-root .voucher-modal-status{margin:0;color:#83e2c5;font-weight:700}
+.pinball-root .voucher-modal-qr{padding:9px;border-radius:12px;background:#fff}
+.pinball-root .voucher-modal-qr img{display:block;width:220px;height:220px}
+.pinball-root .voucher-modal-help{margin:0;color:#a9c5ba;font-size:13px;line-height:1.5}
+.pinball-root .voucher-modal-close{position:absolute;top:10px;right:12px;border:0;background:transparent;color:#d9eee5;font-size:28px;cursor:pointer}
