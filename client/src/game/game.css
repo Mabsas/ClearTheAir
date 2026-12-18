@@ -430,3 +430,16 @@
 @media(max-aspect-ratio:21/20){
   .pinball-root .game-stats{width:min(100%,calc(var(--u)*42));}
 }
+
+
+/* Compact, polished prize card with a locally generated voucher QR. */
+.pinball-root .prize-card{width:min(100%,calc(var(--u)*43));display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.05);padding:calc(var(--u)*1.7) calc(var(--u)*2);border:1px solid rgba(217,161,90,.58);border-radius:calc(var(--u)*1.8);background:linear-gradient(145deg,rgba(47,39,27,.94),rgba(20,31,29,.96));box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.pinball-root .prize-card.hidden{display:none!important}
+.pinball-root .prize-copy{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.45)}
+.pinball-root .prize-kicker{color:#e3b875;font-size:calc(var(--u)*1.25);font-weight:800;letter-spacing:.16em}
+.pinball-root .prize-copy strong{color:#fff1d8;font-family:var(--display);font-size:calc(var(--u)*3.3);line-height:1}
+.pinball-root .prize-copy small{max-width:30ch;color:#d2c4aa;font-size:calc(var(--u)*1.55);line-height:1.35}
+.pinball-root .voucher-qr-frame{display:grid;place-items:center;padding:7px;border-radius:10px;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.pinball-root .voucher-qr-frame img{display:block;width:calc(var(--u)*18);height:calc(var(--u)*18);image-rendering:pixelated}
+.pinball-root .voucher-score{color:#e3b875;font-size:calc(var(--u)*1.15);font-weight:700;letter-spacing:.12em}
+@media(max-height:760px){.pinball-root .prize-card{gap:5px;padding:8px 12px}.pinball-root .voucher-qr-frame img{width:100px;height:100px}}
