@@ -53,7 +53,13 @@ const targets = [
   { x: 285, y: 525, label: 'Second-hand smoke', fact: "Breathing other people's smoke raises lung cancer risk, even if you have never smoked." },
   { x: 365, y: 628, label: 'Air pollution', fact: 'Outdoor air pollution is a recognised cause of lung cancer. Cutting exposure helps protect your lungs.' },
   { x: 452, y: 592, label: 'Workplace dust', fact: 'Some workplace exposures, such as asbestos and silica dust, raise lung cancer risk. Protective gear matters.' }
-].map((t, i) => Object.assign(t, { homeX: t.x, drift: i === 2 ? 7 : 11, phase: i * 1.37, r: 15, alive: true, flash: 0, seed: Math.random() * 6 }));
+].map((t, i) => Object.assign(t, {
+    homeX: t.x, homeY: t.y,
+    driftX: 7 + (i % 3) * 2, driftY: 8 + ((i + 1) % 3) * 2,
+    phaseX: i * 1.73, phaseY: i * 2.41 + 0.8,
+    speedX: 0.72 + i * 0.13, speedY: 0.58 + i * 0.11,
+    r: 15, alive: true, flash: 0, seed: Math.random() * 6
+  }));
 
 const airflowGates = [{ x: 92, y: 348, phase: 0, inside: false, flash: 0, cool: 0 }, { x: 478, y: 348, phase: Math.PI, inside: false, flash: 0, cool: 0 }];
 const lanes = [{ x: 205, y: 172, ch: 'A' }, { x: 285, y: 172, ch: 'I' }, { x: 365, y: 172, ch: 'R' }]
@@ -302,7 +308,11 @@ function update(dt) {
 
     trail.push([ball.x, ball.y]); if (trail.length > 9) trail.shift();
   }
-  if (state === 'play') targets.forEach(t => { t.x = t.homeX + Math.sin(time * 1.15 + t.phase) * t.drift; });
+  if (state === 'play') targets.forEach(t => {
+    // Each risk target follows its own offset 2D path, creating a scattered drift rather than a shared horizontal sweep.
+    t.x = t.homeX + Math.sin(time * t.speedX + t.phaseX) * t.driftX + Math.sin(time * 0.37 + t.phaseY) * 2.5;
+    t.y = t.homeY + Math.sin(time * t.speedY + t.phaseY) * t.driftY + Math.cos(time * 0.31 + t.phaseX) * 2.5;
+  });
   if (resetTargetsT > 0) { resetTargetsT -= dt; if (resetTargetsT <= 0) targets.forEach(t => t.alive = true); }
   boostT = Math.max(0, boostT - dt);
   airflowGates.forEach(g => { g.flash = Math.max(0, g.flash - dt * 2.8); g.cool = Math.max(0, g.cool - dt); });
@@ -499,9 +509,9 @@ function hud() {
   $('ballPips').innerHTML = Array.from({ length: BALLS }, (_, i) => `<span class="pip${i < shownBalls ? ' on' : ''}"></span>`).join('');
   $('riskPips').innerHTML = targets.map(t => `<span class="pip${!t.alive ? ' on' : ''}"></span>`).join('');
   $('oxygenFill').style.width = Math.round(oxy * 100) + '%';
-  $('oxygenValue').textContent = boostT > 0 ? 'Boost active' : Math.round(oxy * 100) + '% charged';
+  $('oxygenValue').textContent = boostT > 0 ? 'Boost active' : (oxy >= 1 ? '100% · boost ready' : Math.round(oxy * 100) + '% charged');
   $('boostBtn').disabled = oxy < 1 || boostT > 0 || state !== 'play';
-  $('boostBtn').textContent = boostT > 0 ? `Boost ${Math.ceil(boostT)}s` : (oxy >= 1 ? 'Activate boost · E' : 'Boost at 100% · E');
+  $('boostBtn').textContent = boostT > 0 ? `Boost active · ${Math.ceil(boostT)}s` : (oxy >= 1 ? 'ACTIVATE BOOST · E' : 'BOOST AT 100% · E');
 }
 
 /* ---------- Drawing ---------- */
