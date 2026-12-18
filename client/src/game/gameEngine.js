@@ -58,6 +58,8 @@ const targets = [
     driftX: 7 + (i % 3) * 2, driftY: 8 + ((i + 1) % 3) * 2,
     phaseX: i * 1.73, phaseY: i * 2.41 + 0.8,
     speedX: 0.72 + i * 0.13, speedY: 0.58 + i * 0.11,
+    behavior: ['erratic', 'fading', 'orbit', 'swift', 'armored'][i],
+    hits: 0, hitsRequired: i === 4 ? 2 : 1, visible: true,
     r: 15, alive: true, flash: 0, seed: Math.random() * 6
   }));
 
@@ -96,6 +98,7 @@ let trail = [], particles = [], popups = [];
 let toastMsg = '', toastT = 0, resetTargetsT = 0, overIdle = 0, factT = 0, factIdx = 0, time = 0;
 const hc = { L: 0, R: 0, P: 0 };
 let slingChain = 0;
+let comboCount = 0, comboT = 0, comboMultiplier = 1;
 
 /* ---------- Sound ---------- */
 let ac = null, soundOn = true;
@@ -130,7 +133,7 @@ fit();
 
 /* ---------- Helpers ---------- */
 function add(n, x, y) {
-  const v = n * mult * (boostT > 0 ? 2 : 1); score += v;
+  const v = n * mult * comboMultiplier * (boostT > 0 ? 2 : 1); score += v;
   if (x !== undefined) popups.push({ x, y, t: 0, text: '+' + v.toLocaleString('en-US') });
 }
 function toast(m) { toastMsg = m; toastT = 1.9; }
@@ -256,10 +259,15 @@ function step(dt) {
     gate.inside = near;
   }
   for (const t of targets) {
-    if (!t.alive) continue;
+    if (!t.alive || !t.visible) continue;
     if (colCircle(t.x, t.y, t.r, 0.5)) {
-      t.alive = false; t.flash = 1; slingChain = 0;
-      add(500, t.x, t.y - 26); burst(t.x, t.y, '#D9A15A', 16);
+      t.hits++; t.flash = 1; slingChain = 0;
+      comboCount++; comboT = 4.2; comboMultiplier = Math.min(3, 1 + Math.floor(comboCount / 2));
+      if (t.hits >= t.hitsRequired) t.alive = false;
+      add(t.hitsRequired > 1 && t.alive ? 180 : 500, t.x, t.y - 26);
+      burst(t.x, t.y, '#D9A15A', t.alive ? 8 : 16);
+      if (comboCount > 1) toast(`COMBO ×${comboMultiplier}!`);
+      else if (t.alive) toast('Workplace dust · one more hit!');
       showFact(t.fact);
       beep(660, 0.09, 'triangle', 0.1); setTimeout(() => beep(990, 0.12, 'triangle', 0.1), 90);
       if (targets.every(x => !x.alive)) {
@@ -309,10 +317,21 @@ function update(dt) {
     trail.push([ball.x, ball.y]); if (trail.length > 9) trail.shift();
   }
   if (state === 'play') targets.forEach(t => {
-    // Each risk target follows its own offset 2D path, creating a scattered drift rather than a shared horizontal sweep.
-    t.x = t.homeX + Math.sin(time * t.speedX + t.phaseX) * t.driftX + Math.sin(time * 0.37 + t.phaseY) * 2.5;
-    t.y = t.homeY + Math.sin(time * t.speedY + t.phaseY) * t.driftY + Math.cos(time * 0.31 + t.phaseX) * 2.5;
+    if (t.behavior === 'erratic') {
+      t.x = t.homeX + Math.sin(time * 1.8 + t.phaseX) * 13 + Math.sin(time * 3.1 + t.phaseY) * 4;
+      t.y = t.homeY + Math.cos(time * 1.35 + t.phaseY) * 8; t.visible = true;
+    } else if (t.behavior === 'fading') {
+      t.x = t.homeX + Math.sin(time * 0.9 + t.phaseX) * 9; t.y = t.homeY + Math.sin(time * 1.3 + t.phaseY) * 5;
+      t.visible = (time % 5.2) < 4.1;
+    } else if (t.behavior === 'orbit') {
+      t.x = t.homeX + Math.cos(time * 0.85 + t.phaseX) * 15; t.y = t.homeY + Math.sin(time * 0.85 + t.phaseY) * 13; t.visible = true;
+    } else if (t.behavior === 'swift') {
+      t.x = t.homeX + Math.sin(time * 2.15 + t.phaseX) * 17; t.y = t.homeY + Math.cos(time * 1.75 + t.phaseY) * 12; t.visible = true;
+    } else {
+      t.x = t.homeX + Math.sin(time * 0.72 + t.phaseX) * 8; t.y = t.homeY + Math.cos(time * 0.66 + t.phaseY) * 7; t.visible = true;
+    }
   });
+  if (comboT > 0) { comboT = Math.max(0, comboT - dt); if (comboT === 0) { comboCount = 0; comboMultiplier = 1; } }
   if (resetTargetsT > 0) { resetTargetsT -= dt; if (resetTargetsT <= 0) targets.forEach(t => t.alive = true); }
   boostT = Math.max(0, boostT - dt);
   if (state === 'play' && oxy >= 1 && boostT <= 0) activateBoost();
@@ -350,6 +369,7 @@ function drain() {
   }
   balls--;
   beep(220, 0.4, 'sawtooth', 0.07, 70);
+  comboCount = 0; comboT = 0; comboMultiplier = 1;
   if (balls <= 0) { gameOver(); return; }
   toast('Ball ' + (BALLS - balls + 1) + ' of ' + BALLS);
   serve(true);
@@ -359,8 +379,9 @@ function releaseAll() {
 }
 function startGame() {
   score = 0; balls = BALLS; mult = 1; ballSave = 0; oxy = 0; resetTargetsT = 0;
+  comboCount = 0; comboT = 0; comboMultiplier = 1;
   lanes.forEach(l => { l.lit = false; l.inside = false; });
-  targets.forEach(t => { t.alive = true; t.x = t.homeX; });
+  targets.forEach(t => { t.alive = true; t.hits = 0; t.visible = true; t.x = t.homeX; t.y = t.homeY; });
   airflowGates.forEach(g => { g.inside = false; g.cool = 0; g.flash = 0; });
   boostT = 0;
   popups = []; particles = []; toastT = 0;
@@ -504,10 +525,12 @@ $('prizeHint').textContent = `Score ${PRIZE_SCORE.toLocaleString('en-US')} or mo
 let lastHud = '';
 function hud() {
   const alive = targets.filter(t => t.alive).length;
-  const key = [score, balls, mult, alive, state, Math.round(oxy * 100), Math.ceil(boostT)].join('|');
+  const key = [score, balls, mult, alive, state, Math.round(oxy * 100), Math.ceil(boostT), comboCount, comboMultiplier].join('|');
   if (key === lastHud) return; lastHud = key;
   $('score').textContent = score.toLocaleString('en-US');
   $('mult').textContent = '×' + mult;
+  $('comboValue').textContent = comboCount > 1 ? `×${comboMultiplier} · ${Math.ceil(comboT)}s` : '—';
+  $('comboValue').classList.toggle('active', comboCount > 1);
   const shownBalls = state === 'play' ? balls : BALLS;
   $('ballPips').innerHTML = Array.from({ length: BALLS }, (_, i) => `<span class="pip${i < shownBalls ? ' on' : ''}"></span>`).join('');
   $('riskPips').innerHTML = targets.map(t => `<span class="pip${!t.alive ? ' on' : ''}"></span>`).join('');
@@ -657,7 +680,7 @@ function draw() {
   // risk-factor targets
   ctx.textAlign = 'center';
   for (const t of targets) {
-    if (t.alive) {
+    if (t.alive && t.visible) {
       ctx.beginPath();
       for (let k = 0; k <= 10; k++) {
         const a = k / 10 * Math.PI * 2, rr = t.r * (0.88 + 0.16 * Math.sin(k * 2.3 + t.seed + time * 2));
@@ -676,8 +699,11 @@ function draw() {
       if (t.flash > 0) { circle(t.x, t.y, t.r + (1 - t.flash) * 30); ctx.strokeStyle = `rgba(217,161,90,${t.flash})`; ctx.lineWidth = 3; ctx.stroke(); }
       ctx.fillStyle = 'rgba(217,161,90,0.35)';
     }
-    ctx.font = '600 12px "Hind Siliguri", sans-serif';
-    ctx.fillText(t.label, t.x, t.y + t.r + 15);
+    if (t.alive && t.visible) {
+      ctx.font = '600 12px "Hind Siliguri", sans-serif'; ctx.fillText(t.label, t.x, t.y + t.r + 15);
+    } else if (t.alive && !t.visible) {
+      ctx.font = '600 11px "Hind Siliguri", sans-serif'; ctx.fillStyle = 'rgba(217,161,90,0.5)'; ctx.fillText('SMOKE', t.x, t.y + t.r + 15);
+    }
   }
 
   // alveoli bumpers
