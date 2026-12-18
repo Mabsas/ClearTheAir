@@ -650,7 +650,7 @@ async function showMyVoucher() {
   try {
     const result = await apiRequest('/game/players/' + localPlayer.id + '/voucher');
     if (!result.voucher) {
-      status.textContent = 'Play to get your voucher and redeem exciting gifts.';
+      status.textContent = 'Play to get your voucher and redeem exciting gifts!';
       help.textContent = 'Score ' + PRIZE_SCORE.toLocaleString('en-US') + ' points or more to unlock a gift voucher.';
       return;
     }
@@ -665,7 +665,7 @@ async function showMyVoucher() {
     }
   } catch (error) {
     if (error.message === 'Player profile not found on this device.') {
-      status.textContent = 'Play to get your voucher and redeem exciting gifts.';
+      status.textContent = 'Play to get your voucher and redeem exciting gifts!';
       help.textContent = 'Score ' + PRIZE_SCORE.toLocaleString('en-US') + ' points or more to unlock a gift voucher.';
     } else {
       status.textContent = error.message || 'Unable to retrieve your voucher right now.';
