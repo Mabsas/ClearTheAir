@@ -262,7 +262,7 @@ function step(dt) {
     if (!t.alive || !t.visible) continue;
     if (colCircle(t.x, t.y, t.r, 0.5)) {
       t.hits++; t.flash = 1; slingChain = 0;
-      comboCount++; comboT = 4.2; comboMultiplier = Math.min(3, 1 + Math.floor(comboCount / 2));
+      comboCount++; comboT = 4.2; comboMultiplier = Math.min(3, comboCount);
       if (t.hits >= t.hitsRequired) t.alive = false;
       add(t.hitsRequired > 1 && t.alive ? 180 : 500, t.x, t.y - 26);
       burst(t.x, t.y, '#D9A15A', t.alive ? 8 : 16);
