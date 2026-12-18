@@ -53,8 +53,9 @@ const targets = [
   { x: 285, y: 525, label: 'Second-hand smoke', fact: "Breathing other people's smoke raises lung cancer risk, even if you have never smoked." },
   { x: 365, y: 628, label: 'Air pollution', fact: 'Outdoor air pollution is a recognised cause of lung cancer. Cutting exposure helps protect your lungs.' },
   { x: 452, y: 592, label: 'Workplace dust', fact: 'Some workplace exposures, such as asbestos and silica dust, raise lung cancer risk. Protective gear matters.' }
-].map(t => Object.assign(t, { r: 15, alive: true, flash: 0, seed: Math.random() * 6 }));
+].map((t, i) => Object.assign(t, { homeX: t.x, drift: i === 2 ? 7 : 11, phase: i * 1.37, r: 15, alive: true, flash: 0, seed: Math.random() * 6 }));
 
+const airflowGates = [{ x: 92, y: 348, phase: 0, inside: false, flash: 0, cool: 0 }, { x: 478, y: 348, phase: Math.PI, inside: false, flash: 0, cool: 0 }];
 const lanes = [{ x: 205, y: 172, ch: 'A' }, { x: 285, y: 172, ch: 'I' }, { x: 365, y: 172, ch: 'R' }]
   .map(l => Object.assign(l, { lit: false, inside: false }));
 
@@ -84,7 +85,7 @@ const generalFacts = [
 /* ---------- State ---------- */
 let state = 'attract', score = 0, balls = BALLS, mult = 1, ballSave = 0, oxy = 0;
 const ball = { x: 575, y: 950, vx: 0, vy: 0, live: false, armSave: false, stuck: 0 };
-let charge = 0, plungerHeld = false;
+let charge = 0, plungerHeld = false, boostT = 0;
 let trail = [], particles = [], popups = [];
 let toastMsg = '', toastT = 0, resetTargetsT = 0, overIdle = 0, factT = 0, factIdx = 0, time = 0;
 const hc = { L: 0, R: 0, P: 0 };
@@ -123,7 +124,7 @@ fit();
 
 /* ---------- Helpers ---------- */
 function add(n, x, y) {
-  const v = n * mult; score += v;
+  const v = n * mult * (boostT > 0 ? 2 : 1); score += v;
   if (x !== undefined) popups.push({ x, y, t: 0, text: '+' + v.toLocaleString('en-US') });
 }
 function toast(m) { toastMsg = m; toastT = 1.9; }
@@ -239,6 +240,15 @@ function step(dt) {
     }
   }
 
+  for (const gate of airflowGates) {
+    const near = Math.hypot(ball.x - gate.x, ball.y - gate.y) < 23;
+    if (near && !gate.inside && gate.cool <= 0) {
+      gate.flash = 1; gate.cool = 1.1; oxy = Math.min(1, oxy + 0.2);
+      add(300, gate.x, gate.y - 28); burst(gate.x, gate.y, O2, 12);
+      toast('Airflow route! +oxygen'); beep(720, 0.08, 'sine', 0.08);
+    }
+    gate.inside = near;
+  }
   for (const t of targets) {
     if (!t.alive) continue;
     if (colCircle(t.x, t.y, t.r, 0.5)) {
@@ -292,8 +302,11 @@ function update(dt) {
 
     trail.push([ball.x, ball.y]); if (trail.length > 9) trail.shift();
   }
+  if (state === 'play') targets.forEach(t => { t.x = t.homeX + Math.sin(time * 1.15 + t.phase) * t.drift; });
   if (resetTargetsT > 0) { resetTargetsT -= dt; if (resetTargetsT <= 0) targets.forEach(t => t.alive = true); }
-  oxy = Math.max(0, oxy - dt * 0.12);
+  boostT = Math.max(0, boostT - dt);
+  airflowGates.forEach(g => { g.flash = Math.max(0, g.flash - dt * 2.8); g.cool = Math.max(0, g.cool - dt); });
+  oxy = Math.max(0, oxy - dt * 0.035);
   bumpers.forEach(b => { b.flash = Math.max(0, b.flash - dt * 4); b.cool -= dt; });
   slings.forEach(s => { s.flash = Math.max(0, s.flash - dt * 5); s.cool -= dt; });
   targets.forEach(t => t.flash = Math.max(0, t.flash - dt * 2));
@@ -336,7 +349,9 @@ function releaseAll() {
 function startGame() {
   score = 0; balls = BALLS; mult = 1; ballSave = 0; oxy = 0; resetTargetsT = 0;
   lanes.forEach(l => { l.lit = false; l.inside = false; });
-  targets.forEach(t => t.alive = true);
+  targets.forEach(t => { t.alive = true; t.x = t.homeX; });
+  airflowGates.forEach(g => { g.inside = false; g.cool = 0; g.flash = 0; });
+  boostT = 0;
   popups = []; particles = []; toastT = 0;
   releaseAll();
   state = 'play';
@@ -385,6 +400,13 @@ function saveScore() {
   renderBoards();
 }
 
+function activateBoost() {
+  if (state !== 'play' || oxy < 1 || boostT > 0) return;
+  oxy = 0; boostT = 5; ballSave = Math.max(ballSave, 5);
+  toast('Breathing boost! Double points + ball save');
+  burst(ball.x, ball.y, O2, 24); beep(560, 0.16, 'sine', 0.1, 980); hud();
+}
+
 /* ---------- Input ---------- */
 function apply(role, down) {
   if (role === 'L') {
@@ -430,6 +452,7 @@ function keyRole(code) {
 listen(window, 'keydown', e => {
   overIdle = 0;
   if (e.target && e.target.tagName === 'INPUT') { if (e.key === 'Enter') saveScore(); return; }
+  if (e.code === 'KeyE') { e.preventDefault(); activateBoost(); return; }
   const r = keyRole(e.code); if (!r) return;
   if (state === 'attract') { if (r === 'P' && !(e.target && e.target.tagName === 'BUTTON')) { e.preventDefault(); startGame(); } return; }
   if (state !== 'play') return;
@@ -444,6 +467,7 @@ listen(window, 'keyup', e => {
 });
 listen(window, 'blur', () => { if (state === 'play') releaseAll(); });
 
+listen($('boostBtn'), 'click', activateBoost);
 listen($('startBtn'), 'click', startGame);
 listen($('againBtn'), 'click', startGame);
 listen($('saveBtn'), 'click', saveScore);
@@ -467,13 +491,17 @@ $('prizeHint').textContent = `Score ${PRIZE_SCORE.toLocaleString('en-US')} or mo
 let lastHud = '';
 function hud() {
   const alive = targets.filter(t => t.alive).length;
-  const key = [score, balls, mult, alive, state].join('|');
+  const key = [score, balls, mult, alive, state, Math.round(oxy * 100), Math.ceil(boostT)].join('|');
   if (key === lastHud) return; lastHud = key;
   $('score').textContent = score.toLocaleString('en-US');
   $('mult').textContent = '×' + mult;
   const shownBalls = state === 'play' ? balls : BALLS;
   $('ballPips').innerHTML = Array.from({ length: BALLS }, (_, i) => `<span class="pip${i < shownBalls ? ' on' : ''}"></span>`).join('');
   $('riskPips').innerHTML = targets.map(t => `<span class="pip${!t.alive ? ' on' : ''}"></span>`).join('');
+  $('oxygenFill').style.width = Math.round(oxy * 100) + '%';
+  $('oxygenValue').textContent = boostT > 0 ? 'Boost active' : Math.round(oxy * 100) + '% charged';
+  $('boostBtn').disabled = oxy < 1 || boostT > 0 || state !== 'play';
+  $('boostBtn').textContent = boostT > 0 ? `Boost ${Math.ceil(boostT)}s` : (oxy >= 1 ? 'Activate boost · E' : 'Boost at 100% · E');
 }
 
 /* ---------- Drawing ---------- */
@@ -539,6 +567,14 @@ function draw() {
   ctx.save(); tablePath(); ctx.clip(); drawBody(); ctx.restore();
 
 
+  // Airflow bonus routes
+  for (const gate of airflowGates) {
+    const pulse = 0.5 + 0.5 * Math.sin(time * 3 + gate.phase);
+    circle(gate.x, gate.y, 18 + pulse * 2);
+    ctx.setLineDash([5, 5]); ctx.strokeStyle = `rgba(131,226,197,${0.45 + gate.flash * 0.5})`; ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = `rgba(131,226,197,${0.08 + gate.flash * 0.2})`; circle(gate.x, gate.y, 12); ctx.fill();
+    ctx.fillStyle = '#B5F5DF'; ctx.font = '700 11px "Hind Siliguri", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('AIR', gate.x, gate.y + 4);
+  }
   // lanes
   for (const l of lanes) {
     circle(l.x, l.y, 13);
@@ -645,6 +681,10 @@ function draw() {
     circle(f.x, f.y, 4); ctx.fillStyle = '#123A3A'; ctx.fill();
   }
 
+  if (boostT > 0) {
+    ctx.save(); ctx.strokeStyle = `rgba(131,226,197,${0.18 + 0.12 * Math.sin(time * 8)})`; ctx.lineWidth = 8; ctx.shadowColor = O2; ctx.shadowBlur = 26;
+    ctx.strokeRect(24, 24, 522, 930); ctx.restore();
+  }
   // ball: an oxygen bubble
   if (ball.live) {
     trail.forEach((p, i) => { circle(p[0], p[1], R * (0.4 + i / trail.length * 0.5)); ctx.fillStyle = `rgba(95,211,232,${i / trail.length * 0.22})`; ctx.fill(); });
