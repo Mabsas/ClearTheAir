@@ -467,7 +467,6 @@ function gameOver() {
     ? achievements.map(name => `<span class="achievement-chip">✦ ${name}</span>`).join('')
     : '<span class="achievement-empty">Keep playing to unlock achievements.</span>';
   $('prize').classList.add('hidden');
-  $('prize').textContent = 'Your score qualifies. Save your score to receive a voucher.';
   $('rank').classList.add('hidden');
   $('overScreen').classList.remove('hidden');
   if (localPlayer.name) {
@@ -667,6 +666,7 @@ async function showMyVoucher() {
   }
 }
 listen($('myVoucherBtn'), 'click', showMyVoucher);
+if ($('myVoucherStartBtn')) listen($('myVoucherStartBtn'), 'click', showMyVoucher);
 listen(voucherModal.querySelector('.voucher-modal-close'), 'click', () => voucherModal.classList.add('hidden'));
 listen(voucherModal, 'click', (event) => { if (event.target === voucherModal) voucherModal.classList.add('hidden'); });
 
