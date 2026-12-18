@@ -742,9 +742,29 @@ function draw() {
       ctx.fillStyle = 'rgba(217,161,90,0.35)';
     }
     if (t.alive && t.visible) {
-      ctx.font = '600 12px "Hind Siliguri", sans-serif'; ctx.fillText(t.label, t.x, t.y + t.r + 15);
+      const labelY = t.y + t.r + 18;
+      ctx.save();
+      ctx.font = '700 13px "Hind Siliguri", sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const labelWidth = ctx.measureText(t.label).width;
+      const pillWidth = labelWidth + 14, pillHeight = 21;
+      ctx.fillStyle = 'rgba(4,16,26,0.94)';
+      ctx.strokeStyle = 'rgba(217,161,90,0.78)'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(t.x - pillWidth / 2, labelY - pillHeight / 2, pillWidth, pillHeight, 7);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 3;
+      ctx.fillText(t.label, t.x, labelY);
+      ctx.restore();
     } else if (t.alive && !t.visible) {
-      ctx.font = '600 11px "Hind Siliguri", sans-serif'; ctx.fillStyle = 'rgba(217,161,90,0.5)'; ctx.fillText('SMOKE', t.x, t.y + t.r + 15);
+      ctx.save();
+      ctx.font = '700 11px "Hind Siliguri", sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FFF2D9';
+      ctx.shadowColor = '#07151A'; ctx.shadowBlur = 5;
+      ctx.fillText('SMOKE', t.x, t.y + t.r + 17);
+      ctx.restore();
     }
   }
 
